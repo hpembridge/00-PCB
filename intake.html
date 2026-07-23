@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Brief · Cleveland Menu</title>
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>  <link rel="stylesheet" href="shared/css/design-tokens.css" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: var(--container-workspace);
+      margin: 0 auto;
+      padding: 48px 32px 96px;
+    }
+
+    /* Header */
+    .brief-header {
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      font-size: var(--fontsize-label);
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .brief-header h1 {
+      font-size: var(--fontsize-heading-h3);
+      margin-bottom: 8px;
+    }
+
+    .brief-header p {
+      font-size: var(--fontsize-body-md);
+      color: var(--text-secondary);
+      font-weight: var(--font-weight-light);
+    }
+
+    /* Section shell */
+    .section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--border-radius-full);
+      border: solid 1px var(--accent-default);
+      background: var(--acceny-bg);
+      color: var(--text-primary);
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      margin-right: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      font-size: var(--fontsize-heading-h6);
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: var(--fontsize-body-sm);
+      color: var(--text-tertiary);
+      margin-bottom: 24px;
+      margin-left: 34px;
+    }
+
+    /* Fields */
+    .field-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      flex: 1 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="url"],
+    .field input[type="number"],
+    .field input[type="date"],
+    .field select,
+    .field textarea {
+      font-family: var(--font-family-primary);
+      font-size: var(--fontsize-body-md);
+      padding: 9px 12px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--border-radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.2s ease;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-weight: var(--font-weight-light);
+    }
+
+    .file-drop {
+      border: 1.5px dashed var(--border-default);
+      border-radius: var(--border-radius-md);
+      padding: 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: var(--fontsize-body-sm);
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+
+    .file-drop:hover {
+      border-color: var(--interactive-default);
+      background: var(--interactive-bg-subtle);
+    }
+
+    .file-drop i {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-tertiary);
+    }
+
+    .stub-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: var(--font-weight-semibold);
+      color: var(--status-warning-border);
+      background: var(--status-warning-bg);
+      border: 1px solid var(--status-warning-border);
+      border-radius: var(--border-radius-full);
+      padding: 2px 10px;
+      margin-left: auto;
+    }
+
+    /* Format gate — the "standalone menu" vs "menu holder" choice that has
+       to be made before the detailed format visualizer appears below it. */
+    .gate-wrap {
+      display: flex;
+      gap: 24px;
+      margin-top: 28px;
+    }
+
+    /* Same specificity as the UA [hidden] rule, so without this the
+       display:flex above would win the cascade and the "hidden" gate-wrap
+       would still show up once a choice was made. */
+    .gate-wrap[hidden] {
+      display: none;
+    }
+
+    .gate-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+    }
+
+    /* Styled to match .trait-item below — same chip language as the "This
+       menu…" trait chips, since this label is really just another
+       completion of that sentence ("This menu is a standalone menu"). */
+    .gate-card-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin: 12px 12px 0;
+      color: var(--text-secondary);
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      transition: border-color .15s, background .15s, color .15s;
+    }
+
+    .gate-card:hover .gate-card-label {
+      border-color: var(--interactive-default);
+    }
+
+    .gate-card.active .gate-card-label {
+      border-color: var(--interactive-default);
+      background: var(--interactive-bg-subtle);
+      color: var(--interactive-default);
+    }
+
+    .gate-carousel {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid var(--border-default);
+      border-radius: var(--border-radius-md);
+      overflow: hidden;
+      transition: border-color .15s;
+    }
+
+    @media (max-width: 1280px) {
+      .gate-carousel{
+        height: 300px;
+      }
+    }
+    @media (max-width: 700px){
+      .gate-slide-viewport{
+        max-height: 200px;
+        top: 0;
+      }
+      .gate-wrap{
+        flex-direction: column;
+      }
+      .trait-list{
+        gap: 0px !important;
+      }
+      .trait-item{
+        padding: 6px !important;
+        border-radius: 0px !important;
+        border: none !important;
+      }
+      .trait-item.active{
+        background: none !important;
+      }
+      .field-row {
+        flex-direction: column;
+      }
+      .field-row .row-group{
+        flex-direction: column;
+      }
+      .gate-pill{
+        font-size: var(--fontsize-body-md) !important;
+        padding: 8px 16px !important;
+      }
+    }
+
+    .gate-card:hover .gate-carousel {
+      background-color: white;
+    }
+
+    .gate-card.active .gate-carousel {
+      border-color: var(--interactive-default);
+      border-width: 2.5px;
+    }
+
+    .gate-slide-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .gate-slide-track {
+      display: flex;
+      height: 100%;
+      transition: transform .45s ease;
+    }
+
+    .gate-slide {
+      flex: 0 0 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px 68px;
+    }
+
+    .gate-slide img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .gate-chosen {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--border-radius-md);
+      margin-bottom: 8px;
+    }
+
+    .gate-chosen-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* .btn-ghost sets display:flex at the same specificity as the UA
+       [hidden] rule, and author styles win that tie regardless of source
+       order — same cascade issue flagged elsewhere in this file. Without
+       this, the Edit button would stay visible even when hidden. */
+    #gateEditBtn[hidden] {
+      display: none;
+    }
+
+    .gate-chosen .fa-check{
+      color: var(--status-success-border);
+    }
+
+    .gate-chosen[hidden] {
+      display: none;
+    }
+
+    .gate-chosen-label {
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .gate-chosen-label strong {
+      color: var(--interactive-default);
+    }
+
+    .gate-chosen-icon {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .gate-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--border-radius-full);
+      background: var(--interactive-default);
+      color: var(--color-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      opacity: 0;
+      transform: scale(.6);
+      transition: opacity .15s, transform .15s;
+    }
+
+    .gate-card.active .gate-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .gate-pills {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px 16px;
+      bottom: 0px;
+      left: 0px;
+      right: 0px;
+    }
+
+    .gate-pill {
+      padding: 4px 8px;
+      border-radius: var(--border-radius-md);
+      border: 1px solid var(--text-secondary);
+      background: var(--bg-surface);
+      color: var(--text-tertiary);
+      font-size: 12px;
+      font-family: var(--font-family-primary);
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+
+    .gate-pill.active {
+      background: var(--accent-bg);
+      color: var(--text-primary);
+      border-color: var(--accent-default);
+    }
+    .gate-pill:hover{
+      background-color: var(--bg-inverse);
+      color: var(--text-on-dark);
+    }
+
+    .format-detail {
+      margin-top: 28px;
+    }
+
+    .format-detail[hidden] {
+      display: none;
+    }
+
+    .holder-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: var(--fontsize-body-sm);
+      background: var(--bg-muted);
+      border-radius: var(--border-radius-md);
+    }
+
+    .holder-placeholder i {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    /* Size & Shape — two column layout: format list | preview */
+    .size-shape-layout {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    /* Same cascade issue as .gate-wrap[hidden] above — display:flex on the
+       class alone beats the UA [hidden] rule at equal specificity, so the
+       "hidden" standalone panel would stay visible without this. */
+    .size-shape-layout[hidden] {
+      display: none;
+    }
+
+    /* Question column (left side of the standalone detail panel) — one
+       .qgroup per question, stacked vertically. */
+    .qcol {
+      flex: 1 1 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .qgroup {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .qgroup-label {
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+    }
+
+    .qgroup-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Save row — locks in the current format answers; saving hides the
+       whole question panel (see renderFormatDetail), so this never needs
+       to show a disabled/"saved" state of its own. */
+    .save-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Segmented control — orientation, printed sides, etc. */
+    .seg-toggle {
+      display: inline-flex;
+      width: fit-content;
+      padding: 2px;
+      gap: 1px;
+    }
+
+    .seg-toggle button {
+      border: none;
+      background: transparent;
+      border-radius: var(--border-radius-full);
+      font-size: 1.25rem;
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-tertiary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background .15s, color .15s;
+    }
+
+    .seg-toggle button.active {
+      color: var(--text-primary);
+    }
+
+    .seg-toggle button img {
+      width: 14px;
+      height: 14px;
+    }
+
+    .seg-toggle button.active img {
+      filter: brightness(0) invert(1);
+    }
+
+    /* W × H style inputs, reused for folded size / short panel width */
+    .dim-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dim-inputs input {
+      width: 76px;
+      padding: 9px 10px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--border-radius-md);
+      font-size: var(--fontsize-body-md);
+      font-family: var(--font-family-primary);
+    }
+
+    .dim-inputs span {
+      color: var(--text-tertiary);
+      font-size: 12px;
+    }
+
+    .size-chip {
+      padding: 8px 14px;
+      border-radius: var(--border-radius-md);
+      border: 1.5px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+
+    .size-chip:hover {
+      border-color: var(--interactive-default);
+    }
+
+    .size-chip.active {
+      border-color: var(--interactive-default);
+      border-width: 2px;
+      color: var(--interactive-default);
+    }
+
+    /* Suggested sizes — deliberately lighter/rounder than .size-chip and
+       the W×H inputs above them, so all three don't blur together. */
+    .suggestion-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .suggestion-chip {
+      padding: 4px 12px;
+      border-radius: var(--border-radius-full);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: var(--fontsize-body-sm);
+      cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+
+    .suggestion-chip:hover {
+      border-color: var(--interactive-default);
+    }
+
+    .suggestion-chip.active {
+      border-color: var(--interactive-default);
+      background: var(--interactive-bg-subtle);
+      color: var(--interactive-default);
+    }
+
+    .preview-col {
+      flex: 1 1 380px;
+      min-width: 300px;
+    }
+
+    .preview-empty {
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: var(--fontsize-body-sm);
+      background: var(--bg-muted);
+      border-radius: var(--border-radius-md);
+    }
+
+    /* Shape preview */
+    .shape-preview {
+      position: relative;
+      background: var(--bg-muted);
+      border-radius: var(--border-radius-md);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .shape-preview-label {
+      position: absolute;
+      top: 10px;
+      left: 16px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .shape-preview svg {
+      display: block;
+      margin: 0 auto;
+      width: 100%;
+      max-height: 200px;
+      
+    }
+
+    /* Flat / Folded toggle — compact, pinned to the preview's top-right corner */
+    .fold-toggle {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-tertiary);
+      border-radius: var(--border-radius-full);
+      padding: 2px;
+      gap: 1px;
+    }
+
+    .fold-toggle button {
+      border: none;
+      background: transparent;
+      padding: 4px 12px;
+      border-radius: var(--border-radius-full);
+      font-size: 11px;
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+
+    .fold-toggle button.active {
+      background: var(--color-patina-600);
+      color: var(--color-white);
+    }
+
+    .fold-toggle button:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    /* Page stepper — replaces the fold toggle for booklet/folder, since
+       "flat" doesn't really apply once there's more than one saddle-stitched
+       spread. Steps through cover → spreads → back cover. */
+    .page-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 200px;
+    }
+
+    /* Same cascade issue called out elsewhere in this file — a class-level
+       display:flex sits at equal specificity to the UA [hidden] rule, so the
+       "hidden" stepper would still show without this. */
+    .page-stepper[hidden] {
+      display: none;
+    }
+
+    .page-stepper-arrow {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 18px;
+      padding: 8px;
+      cursor: pointer;
+      transition: color .15s, opacity .15s;
+    }
+
+    .page-stepper-arrow:hover:not(:disabled) {
+      color: var(--interactive-default);
+    }
+
+    .page-stepper-arrow:disabled {
+      color: var(--border-tertiary);
+      cursor: not-allowed;
+    }
+
+    .page-stepper-frame {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page-stepper-frame svg {
+      display: block;
+      max-height: 200px;
+    }
+
+    /* Menu Usage — multi-select trait chips (replaces the old "help me
+       decide" panels; feeds material/lamination recommendations) */
+    .trait-lead {
+      font-size: var(--fontsize-body-md);
+      font-weight: var(--font-weight-semibold);
+      margin-bottom: 14px;
+    }
+
+    .trait-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .trait-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 8px;
+      border-radius: var(--border-radius-md);
+      border: 1.5px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+
+    .trait-item:hover {
+      border-color: var(--interactive-default);
+    }
+
+    .trait-item.active {
+      border-color: var(--interactive-default);
+      background: var(--interactive-bg-subtle);
+      color: var(--interactive-default);
+    }
+
+    .trait-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      accent-color: var(--interactive-default);
+      cursor: pointer;
+    }
+
+    footer.page-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      padding-top: 20px;
+    }
+
+    .submit-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .row-group{
+      display: flex;
+      gap: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page">
+    <!-- 1. You -->
+    <div class="section">
+      <div class="section-title"><span class="section-num">1</span>Your Project</div>
+      <div class="field-row">
+        <div class="row-group" style="flex: 3">
+          <div class="field">
+            <label>Your name</label>
+            <input type="text" placeholder="Jamie Rivera" />
+          </div>
+          <div class="field">
+            <label>Your email</label>
+            <input type="email" placeholder="jamie@restaurant.com" />
+          </div>
+        </div>
+        <div class="row-group" style="flex: 2">
+          <div class="field">
+            <label>Quantity</label>
+            <input type="number" placeholder="e.g. 150" />
+          </div>
+          <div class="field">
+            <label>Deadline (if applicable)</label>
+            <input type="date" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 2. Size & Shape -->
+    <div class="section">
+      <div class="section-title"><span class="section-num">2</span>Your Current Menu</div>
+            <div class="trait-list" id="traitChips"></div>
+      <div class="gate-wrap" id="gateWrap"></div>
+
+      <div class="gate-chosen" id="gateChosen" hidden>
+        <span class="gate-chosen-label" id="gateChosenLabel"></span>
+        <div class="gate-chosen-actions">
+          <!-- Only shown once a standalone format is saved — reopens the
+               question panel without touching which format was picked.
+               Kept as a distinct action from "Change" below, which resets
+               the format choice entirely and goes back to the carousel. -->
+          <button type="button" class="btn-ghost" id="gateEditBtn" hidden><i class="fa-solid fa-pen"></i>Edit saved format</button>
+          <button type="button" class="btn-ghost" id="gateChangeBtn"><i class="fa-solid fa-rotate-left"></i>Change format</button>
+        </div>
+      </div>
+
+      <div class="format-detail" id="formatDetail" hidden>
+        <div class="size-shape-layout" id="standaloneDetail" hidden>
+          <div class="qcol" id="formatQuestions"></div>
+
+          <div class="preview-col">
+            <div class="shape-preview" id="shapePreviewBox">
+              <div class="fold-toggle" id="foldToggle">
+                <button type="button" data-val="folded" class="active">Folded</button>
+                <button type="button" data-val="flat">Flat</button>
+              </div>
+              <div id="shapeContent"></div>
+
+              <!-- Booklet/folder swaps the fold toggle above for this —
+                   stepping through cover / spreads / back cover instead of
+                   a single folded/flat view. -->
+              <div class="page-stepper" id="pageStepper" hidden>
+                <div class="shape-preview-label" id="pageStepperLabel"></div>
+                <button type="button" class="page-stepper-arrow" id="pageStepPrev" aria-label="Previous page">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="page-stepper-frame" id="pageStepperFrame"></div>
+                <button type="button" class="page-stepper-arrow" id="pageStepNext" aria-label="Next page">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="holderDetail" hidden>
+          <div class="holder-placeholder">
+            <i class="fa-solid fa-layer-group"></i>
+            <div id="holderPlaceholderTitle"><strong>Menu holder visualizer coming soon.</strong></div>
+            <div>We'll follow up about which holder style and insert size fits your menu.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Design / Brand (stub) -->
+    <div class="section">
+      <div class="section-title">
+        <span class="section-num">3</span>Your new menu
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Your outlet website</label>
+          <input type="url" placeholder="https://yourrestaurant.com" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Logo</label>
+          <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload logo (vector preferred — .ai,
+            .eps, .pdf)</div>
+        </div>
+        <div class="field">
+          <label>Brand guide</label>
+          <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload brand guide (optional)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button class="submit-btn">Submit brief</button>
+    </div>
+
+  </div>
+
+  <script>
+    /* ==========================================================================
+       Format gate — pick the *specific* format straight from the carousel.
+       Two families sit side by side: standalone-menu formats and menu-holder
+       formats. Clicking a gate-pill commits that exact format (no separate
+       "explorer" step anymore); hovering a pill / letting the carousel
+       auto-advance just previews what the label would read if you picked it
+       right now.
+       ========================================================================== */
+    const GATE_FAMILIES = ['standalone', 'holder'];
+
+    const GATE_ILLUSTRATIONS = {
+      standalone: [
+        { key: 'card', label: 'Card', file: 'Card.svg', article: 'is a card' },
+        { key: 'trifold', label: 'Trifold', file: 'Trifold.svg', article: 'is a trifold' },
+        { key: 'folder', label: 'Folder', file: 'bifold.svg', article: 'is a folder' },
+        { key: 'gatefold', label: 'Gatefold', file: 'Gatefold.svg', article: 'is a gatefold' },
+        { key: 'booklet', label: 'Multi-Page Booklet', file: 'booklet.svg', article: 'is a multi-page booklet' },
+      ],
+      holder: [
+        { key: 'corners', label: 'Corners', file: 'Corners.svg', article: 'is held by corners' },
+        { key: 'tabs', label: 'Tabs', file: 'Tabs.svg', article: 'is held by tabs' },
+        { key: 'ringBinder', label: 'Ring Binder', file: 'Ring Binder.svg', article: 'is held by a ring binder' },
+        { key: 'bands', label: 'Bands', file: 'Bands.svg', article: 'is held by bands' },
+        { key: 'menuCord', label: 'Menu Cord', file: 'Menu Cord.svg', article: 'is held by a menu cord' },
+      ],
+    };
+
+    // Which question-set group a standalone format key belongs to. Trifold
+    // and gatefold share one group; folder (bifold) and booklet share
+    // another (their split is really just "how many views", see the views
+    // input further down).
+    const FORMAT_GROUP = {
+      card: 'card',
+      trifold: 'foldedPanel',
+      gatefold: 'foldedPanel',
+      folder: 'bookletFolder',
+      booklet: 'bookletFolder',
+    };
+
+    const GATE_SLIDE_MS = 2000;
+
+    const gate = {
+      choice: null,                 // 'standalone' | 'holder' | null — committed family
+      selectedFormat: null,         // committed format key, e.g. 'card', 'ringBinder'
+      activeIndex: { standalone: 0, holder: 0 },
+      timers: {},
+    };
+
+    function illustrationSrc(file) {
+      return 'illustrations/' + encodeURIComponent(file);
+    }
+
+    function illustrationFor(key) {
+      for (const fam of GATE_FAMILIES) {
+        const found = GATE_ILLUSTRATIONS[fam].find(i => i.key === key);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    const gateWrapEl = document.getElementById('gateWrap');
+
+    function renderGate() {
+      gateWrapEl.innerHTML = '';
+      GATE_FAMILIES.forEach(fam => {
+        const card = document.createElement('div');
+        card.className = 'gate-card' + (gate.choice === fam ? ' active' : '');
+
+        const carousel = document.createElement('div');
+        carousel.className = 'gate-carousel';
+
+        const label = document.createElement('div');
+        label.className = 'gate-card-label';
+        label.id = `gateLabel-${fam}`;
+        label.textContent = GATE_ILLUSTRATIONS[fam][gate.activeIndex[fam]].article;
+        carousel.appendChild(label);
+
+        const viewport = document.createElement('div');
+        viewport.className = 'gate-slide-viewport';
+        const track = document.createElement('div');
+        track.className = 'gate-slide-track';
+        track.id = `gateTrack-${fam}`;
+        track.style.transform = `translateX(-${gate.activeIndex[fam] * 100}%)`;
+
+        GATE_ILLUSTRATIONS[fam].forEach(illus => {
+          const slide = document.createElement('div');
+          slide.className = 'gate-slide';
+          const img = document.createElement('img');
+          img.src = illustrationSrc(illus.file);
+          img.alt = illus.label;
+          slide.appendChild(img);
+          track.appendChild(slide);
+        });
+        viewport.appendChild(track);
+        carousel.appendChild(viewport);
+
+        // Auto-advance only runs while the carousel is actually hovered —
+        // fires one slide right away so hovering feels responsive, then
+        // keeps advancing every GATE_SLIDE_MS. Tracked locally so the pills
+        // area (below) knows whether to resume it when the pointer leaves.
+        let hoveringCarousel = false;
+        carousel.addEventListener('mouseenter', () => {
+          hoveringCarousel = true;
+          onGateHoverStart(fam);
+        });
+        carousel.addEventListener('mouseleave', () => {
+          hoveringCarousel = false;
+          stopGateAutoplay(fam);
+        });
+
+        const check = document.createElement('div');
+        check.className = 'gate-check';
+        check.innerHTML = '<i class="fa-solid fa-check"></i>';
+        carousel.appendChild(check);
+
+        const pills = document.createElement('div');
+        pills.className = 'gate-pills';
+
+        // Hovering the pills row itself pauses auto-advance (so it doesn't
+        // fight with a manual jump) and resumes once the pointer moves back
+        // off the pills but is still over the carousel.
+        pills.addEventListener('mouseenter', () => stopGateAutoplay(fam));
+        pills.addEventListener('mouseleave', () => {
+          if (hoveringCarousel) startGateAutoplay(fam);
+        });
+
+        GATE_ILLUSTRATIONS[fam].forEach((illus, idx) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'gate-pill' + (idx === gate.activeIndex[fam] ? ' active' : '');
+          pill.textContent = illus.label;
+          // Hovering a pill just previews that slide (and its label text).
+          pill.addEventListener('mouseenter', () => setGateSlide(fam, idx, true));
+          // Clicking a pill is the actual commit — this format is now chosen.
+          pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            commitFormat(fam, idx);
+          });
+          pills.appendChild(pill);
+        });
+        carousel.appendChild(pills);
+
+        card.appendChild(carousel);
+        gateWrapEl.appendChild(card);
+      });
+    }
+
+    // Updates just the slide position + pill highlighting + label text for
+    // one carousel, without a full re-render — keeps the automatic advance
+    // smooth and previews "is a card" / "is held by a ring binder" etc. as
+    // the carousel lands on each option.
+    function updateGateTrack(type) {
+      const track = document.getElementById(`gateTrack-${type}`);
+      if (!track) return;
+      track.style.transform = `translateX(-${gate.activeIndex[type] * 100}%)`;
+      track.closest('.gate-card').querySelectorAll('.gate-pill').forEach((p, i) => {
+        p.classList.toggle('active', i === gate.activeIndex[type]);
+      });
+      const label = document.getElementById(`gateLabel-${type}`);
+      if (label) label.textContent = GATE_ILLUSTRATIONS[type][gate.activeIndex[type]].article;
+    }
+
+    // Only restarts the interval if it was already hovering (i.e. autoplay
+    // was actually running) — a pill hover on a non-hovered/touch carousel
+    // just jumps the slide without kicking off autoplay.
+    function setGateSlide(type, idx, userInitiated) {
+      gate.activeIndex[type] = idx;
+      updateGateTrack(type);
+      if (userInitiated && gate.timers[type]) startGateAutoplay(type);
+    }
+
+    function advanceGate(type) {
+      const items = GATE_ILLUSTRATIONS[type];
+      setGateSlide(type, (gate.activeIndex[type] + 1) % items.length, false);
+    }
+
+    // Auto-advance is opt-in per carousel — it only runs while the pointer
+    // is actually hovering that card (see the mouseenter/mouseleave
+    // listeners in renderGate above).
+    function startGateAutoplay(type) {
+      clearInterval(gate.timers[type]);
+      gate.timers[type] = setInterval(() => advanceGate(type), GATE_SLIDE_MS);
+    }
+
+    // Called on mouseenter only — advances one slide immediately (so
+    // hovering feels instant) before the regular interval takes over.
+    function onGateHoverStart(type) {
+      advanceGate(type);
+      startGateAutoplay(type);
+    }
+
+    function stopGateAutoplay(type) {
+      clearInterval(gate.timers[type]);
+      gate.timers[type] = null;
+    }
+
+    function stopAllGateAutoplay() {
+      GATE_FAMILIES.forEach(fam => stopGateAutoplay(fam));
+    }
+
+    // Clicking a gate-pill commits that exact format — the picker collapses
+    // and the matching question set (or holder placeholder) appears below.
+    function commitFormat(type, idx) {
+      const illus = GATE_ILLUSTRATIONS[type][idx];
+      stopAllGateAutoplay();
+      gate.choice = type;
+      gate.activeIndex[type] = idx;
+      gate.selectedFormat = illus.key;
+      if (type === 'standalone') {
+        resetDetailState(illus.key);
+      } else {
+        // Holder picks don't use `detail` — clear it so a stale
+        // bookletFolder group from a previous standalone pick doesn't leak
+        // into the holder's gate-chosen label/icon.
+        detail.formatKey = null;
+        detail.group = null;
+      }
+      renderGate();
+      renderFormatDetail();
+    }
+
+    function renderFormatDetail() {
+      const detailWrap = document.getElementById('formatDetail');
+      const standaloneEl = document.getElementById('standaloneDetail');
+      const holderEl = document.getElementById('holderDetail');
+      const chosenEl = document.getElementById('gateChosen');
+      const editBtn = document.getElementById('gateEditBtn');
+
+      gateWrapEl.hidden = !!gate.choice;
+
+      if (!gate.choice) {
+        chosenEl.hidden = true;
+        detailWrap.hidden = true;
+        editBtn.hidden = true;
+        return;
+      }
+
+      chosenEl.hidden = false;
+      updateGateChosenLabel();
+
+      // Once a standalone format is saved, the whole question panel
+      // collapses — "Edit" (distinct from "Change") is what brings it back.
+      const isStandaloneSaved = gate.choice === 'standalone' && detail.saved;
+      editBtn.hidden = !isStandaloneSaved;
+      detailWrap.hidden = isStandaloneSaved;
+
+      if (!isStandaloneSaved) {
+        standaloneEl.hidden = gate.choice !== 'standalone';
+        holderEl.hidden = gate.choice !== 'holder';
+
+        if (gate.choice === 'standalone') {
+          renderFormatQuestions();
+        } else {
+          renderHolderPlaceholder();
+        }
+      }
+    }
+
+    document.getElementById('gateEditBtn').addEventListener('click', () => {
+      detail.saved = false;
+      renderFormatDetail();
+    });
+
+    // Booklet vs. folder is really just "how many views" — so once that
+    // group is active, the chosen label/icon track the live views count
+    // rather than staying frozen on whichever pill was first clicked.
+    function currentIllusForChosen() {
+      if (detail.group === 'bookletFolder') {
+        return illustrationFor(detail.views <= 4 ? 'folder' : 'booklet');
+      }
+      return illustrationFor(gate.selectedFormat);
+    }
+
+    function formatSizeStr(w, h) {
+      return `${fmtNum(w)}" × ${fmtNum(h)}"`;
+    }
+
+    // Flat (unfolded) dims for whichever group is active — mirrors the
+    // per-group math in currentPreviewDims but is kept separate so the
+    // gate-chosen sentence can use it even for bookletFolder, which no
+    // longer has a flat/folded preview toggle of its own.
+    function computeFlatSize() {
+      const w = detail.width, h = detail.height;
+      if (w == null || h == null) return null;
+      if (detail.group === 'card') return { flatW: w, flatH: h };
+      if (detail.group === 'foldedPanel') {
+        let flatW;
+        if (detail.subOption === 'gatefold') flatW = w * 2;
+        else if (detail.subOption === 'brochure-short') flatW = w * 2 + (detail.shortPanelWidth || w / 2);
+        else flatW = w * 3;
+        return { flatW, flatH: h };
+      }
+      // bookletFolder — single saddle fold regardless of view count
+      return { flatW: w * 2, flatH: h };
+    }
+
+    function foldedPanelStyleWord() {
+      switch (detail.subOption) {
+        case 'gatefold': return 'gatefold-style';
+        case 'brochure-short': return 'brochure-style (short panel)';
+        case 'other': return 'custom-style';
+        default: return 'brochure-style';
+      }
+    }
+
+    // Builds the full "is a ___ with a folded size of ___..." sentence once
+    // enough is known to say something useful — before a size is entered it
+    // returns null so the caller falls back to the gate illustration's
+    // plain article ("is a card", etc.).
+    function gateChosenSentence() {
+      if (detail.width == null || detail.height == null) return null;
+
+      const foldedStr = formatSizeStr(detail.width, detail.height);
+      const flat = computeFlatSize();
+      const flatStr = flat ? formatSizeStr(flat.flatW, flat.flatH) : null;
+
+      if (detail.group === 'card') {
+        return `is a card with a size of ${foldedStr}`;
+      }
+      if (detail.group === 'foldedPanel') {
+        return `is a ${foldedPanelStyleWord()} trifold with a folded size of ${foldedStr} and a flat size of ${flatStr}`;
+      }
+      // bookletFolder
+      if (detail.views <= 4) {
+        return `is a folder with a folded size of ${foldedStr} and a flat size of ${flatStr}`;
+      }
+      return `is a bound booklet with a folded size of ${foldedStr} and a flat size of ${flatStr} (${detail.views} views)`;
+    }
+
+    function updateGateChosenLabel() {
+      const chosenLabelEl = document.getElementById('gateChosenLabel');
+      const illus = currentIllusForChosen();
+      if (!illus) return;
+      const text = (gate.choice === 'standalone' && gateChosenSentence()) || illus.article;
+      chosenLabelEl.innerHTML = `<img class="gate-chosen-icon" src="${illustrationSrc(illus.file)}" alt="${illus.label}"> ${text}`;
+    }
+
+    function renderHolderPlaceholder() {
+      const illus = illustrationFor(gate.selectedFormat);
+      const titleEl = document.getElementById('holderPlaceholderTitle');
+      if (titleEl && illus) titleEl.innerHTML = `<strong>${illus.label} visualizer coming soon.</strong>`;
+    }
+
+    document.getElementById('gateChangeBtn').addEventListener('click', () => {
+      gate.choice = null;
+      gate.selectedFormat = null;
+      renderGate();
+      renderFormatDetail();
+    });
+
+    /* ==========================================================================
+       Standalone format question sets. Three groups share behavior:
+         - card:          W×H + orientation + printed sides
+         - foldedPanel:   trifold + gatefold — fold style, folded size, orientation
+         - bookletFolder: folder + booklet — folded size, orientation, views
+       `detail` holds whichever group's answers are currently in progress —
+       it gets reset every time a new format is committed from the gate.
+       ========================================================================== */
+    const SUGGESTIONS = {
+      card: [
+        { w: 5.5, h: 8.5 }, { w: 8.5, h: 11 }, { w: 8.5, h: 14 },
+        { w: 4.25, h: 11 }, { w: 4.25, h: 14 }, { w: 11, h: 17 },
+      ],
+      // Brochure-style folds (brochure / short panel / other) get the
+      // carryout & table-menu suggestions; the gatefold sub-style gets its
+      // own, larger, sizes instead.
+      brochure: [
+        { w: 3.69, h: 8.5, label: 'Carryout' },
+        { w: 6, h: 12, label: 'Table Menu' },
+      ],
+      gatefold: [
+        { w: 8.5, h: 11 }, { w: 11, h: 17 },
+      ],
+      bookletFolder: [
+        { w: 5.5, h: 8.5 }, { w: 8.5, h: 11 },
+      ],
+    };
+
+    const SUB_OPTIONS = [
+      { key: 'brochure', label: 'Brochure' },
+      { key: 'brochure-short', label: 'Brochure — short panel' },
+      { key: 'gatefold', label: 'Gatefold' },
+      { key: 'other', label: 'Other' },
+    ];
+
+    function defaultSubOption(formatKey) {
+      return formatKey === 'gatefold' ? 'gatefold' : 'brochure';
+    }
+
+    const detail = {
+      formatKey: null,
+      group: null,
+      orientation: 'portrait',  // 'portrait' | 'landscape'
+      width: null,
+      height: null,
+      sides: '2',               // card only: '1' | '2'
+      subOption: null,          // foldedPanel only
+      otherText: '',            // foldedPanel "other" free text
+      shortPanelWidth: null,    // foldedPanel "brochure-short" only
+      shortPanelTouched: false,
+      views: 4,                 // bookletFolder only
+      fold: 'folded',           // preview state — card & foldedPanel only
+      pageIndex: 0,             // bookletFolder only — which page-stepper frame is showing
+      saved: false,             // locked in via the Save button at the end of the questions
+    };
+
+    function resetDetailState(formatKey) {
+      detail.formatKey = formatKey;
+      detail.group = FORMAT_GROUP[formatKey];
+      detail.orientation = 'portrait';
+      detail.width = null;
+      detail.height = null;
+      detail.sides = '2';
+      detail.subOption = defaultSubOption(formatKey);
+      detail.otherText = '';
+      detail.shortPanelWidth = null;
+      detail.shortPanelTouched = false;
+      detail.views = formatKey === 'booklet' ? 8 : 4;
+      detail.fold = 'folded';
+      detail.pageIndex = 0;
+      detail.saved = false;
+    }
+
+    function fmtNum(n) {
+      return String(Math.round(n * 100) / 100);
+    }
+
+    // Applies a size (from a suggestion chip, in whatever order it was
+    // authored) to width/height, respecting the current orientation —
+    // portrait keeps the smaller value as width, landscape flips it.
+    function applyDims(w, h) {
+      if (detail.orientation === 'landscape') {
+        detail.width = Math.max(w, h);
+        detail.height = Math.min(w, h);
+      } else {
+        detail.width = Math.min(w, h);
+        detail.height = Math.max(w, h);
+      }
+    }
+
+    function isSuggestionActive(s) {
+      if (detail.width == null || detail.height == null) return false;
+      const a = [detail.width, detail.height].sort((x, y) => x - y);
+      const b = [s.w, s.h].sort((x, y) => x - y);
+      return a[0] === b[0] && a[1] === b[1];
+    }
+
+    function fmtSuggestionLabel(s) {
+      const first = detail.orientation === 'landscape' ? Math.max(s.w, s.h) : Math.min(s.w, s.h);
+      const second = detail.orientation === 'landscape' ? Math.min(s.w, s.h) : Math.max(s.w, s.h);
+      const prefix = s.label ? `${s.label} — ` : '';
+      return `${prefix}${fmtNum(first)}x${fmtNum(second)}`;
+    }
+
+    function setOrientation(next) {
+      if (detail.orientation === next) return;
+      detail.orientation = next;
+      if (detail.width != null && detail.height != null) {
+        const tmp = detail.width;
+        detail.width = detail.height;
+        detail.height = tmp;
+      }
+      renderFormatQuestions();
+    }
+
+    /* ==========================================================================
+       SVG shape diagram — rectangle proportioned to dims, with dimension lines
+       and fold-line markers overlaid. viewBox hugs the content so it centers
+       cleanly regardless of aspect ratio.
+       ========================================================================== */
+    const FOLD_COLORS = { orange: '#d77d2b', black: '#2d2d2d' };
+
+    function buildShapeSvg(w, h, lines) {
+      const maxRectW = 278, maxRectH = 162;
+      const padLeft = 12, padRight = 50, padTop = 34, padBottom = 14;
+      const scale = Math.min(maxRectW / w, maxRectH / h);
+      const rectW = w * scale, rectH = h * scale;
+      const rectX = padLeft;
+      const rectY = padTop;
+      const canvasW = rectW + padLeft + padRight;
+      const canvasH = rectH + padTop + padBottom;
+
+      const foldLines = lines.map(l => {
+        const x = rectX + l.frac * rectW;
+        return `<line x1="${x}" y1="${rectY}" x2="${x}" y2="${rectY + rectH}" stroke="${FOLD_COLORS[l.color]}" stroke-width="2" />`;
+      }).join('');
+
+      const topY = rectY - 14;
+      const rightX = rectX + rectW + 16;
+
+      return `
+  <svg viewBox="0 0 ${canvasW} ${canvasH}" xmlns="http://www.w3.org/2000/svg">
+    <line x1="${rectX}" y1="${topY}" x2="${rectX + rectW}" y2="${topY}" stroke="#8a8f98" stroke-width="1" />
+    <line x1="${rectX}" y1="${topY - 4}" x2="${rectX}" y2="${topY + 4}" stroke="#8a8f98" stroke-width="1" />
+    <line x1="${rectX + rectW}" y1="${topY - 4}" x2="${rectX + rectW}" y2="${topY + 4}" stroke="#8a8f98" stroke-width="1" />
+    <text x="${rectX + rectW / 2}" y="${topY - 8}" text-anchor="middle" font-size="11" fill="#6b7280">${fmtNum(w)}"</text>
+
+    <line x1="${rightX}" y1="${rectY}" x2="${rightX}" y2="${rectY + rectH}" stroke="#8a8f98" stroke-width="1" />
+    <line x1="${rightX - 4}" y1="${rectY}" x2="${rightX + 4}" y2="${rectY}" stroke="#8a8f98" stroke-width="1" />
+    <line x1="${rightX - 4}" y1="${rectY + rectH}" x2="${rightX + 4}" y2="${rectY + rectH}" stroke="#8a8f98" stroke-width="1" />
+    <text x="${rightX + 10}" y="${rectY + rectH / 2}" text-anchor="middle" font-size="11" fill="#6b7280" transform="rotate(90 ${rightX + 10} ${rectY + rectH / 2})">${fmtNum(h)}"</text>
+
+    <rect x="${rectX}" y="${rectY}" width="${rectW}" height="${rectH}" fill="#ffffff" stroke="#333" stroke-width="1.5" />
+    ${foldLines}
+  </svg>`;
+    }
+
+    /* ==========================================================================
+       Question-set builders (left column) — one per group. Each appends its
+       fields into #formatQuestions, then renderShapePreview() paints the
+       right-column preview from whatever `detail` currently holds.
+       ========================================================================== */
+    const formatQuestionsEl = document.getElementById('formatQuestions');
+
+    function qgroup(labelText, ...children) {
+      const wrap = document.createElement('div');
+      wrap.className = 'qgroup';
+      if (labelText) {
+        const l = document.createElement('div');
+        l.className = 'qgroup-label';
+        l.textContent = labelText;
+        wrap.appendChild(l);
+      }
+      children.forEach(c => wrap.appendChild(c));
+      return wrap;
+    }
+
+    function buildDimsField(labelText, trailingEl) {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = labelText;
+      field.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'dim-inputs';
+      const wInput = document.createElement('input');
+      wInput.type = 'number'; wInput.step = '0.125'; wInput.placeholder = 'W';
+      wInput.value = detail.width ?? '';
+      const x = document.createElement('span');
+      x.textContent = '×';
+      const hInput = document.createElement('input');
+      hInput.type = 'number'; hInput.step = '0.125'; hInput.placeholder = 'H';
+      hInput.value = detail.height ?? '';
+      const unit = document.createElement('span');
+      unit.textContent = 'in';
+
+      // Typing updates the preview + suggestion highlighting live, but
+      // deliberately avoids a full re-render so focus/cursor position in
+      // the input isn't lost mid-keystroke.
+      wInput.addEventListener('input', () => {
+        detail.width = wInput.value === '' ? null : Number(wInput.value);
+        syncSuggestionHighlight();
+        renderShapePreview();
+        updateGateChosenLabel();
+      });
+      hInput.addEventListener('input', () => {
+        detail.height = hInput.value === '' ? null : Number(hInput.value);
+        syncSuggestionHighlight();
+        renderShapePreview();
+        updateGateChosenLabel();
+      });
+
+      row.append(wInput, x, hInput, unit);
+      if (trailingEl) row.appendChild(trailingEl);
+      field.appendChild(row);
+      return field;
+    }
+
+    function syncSuggestionHighlight() {
+      formatQuestionsEl.querySelectorAll('.suggestion-chip[data-w]').forEach(chip => {
+        const s = { w: Number(chip.dataset.w), h: Number(chip.dataset.h) };
+        chip.classList.toggle('active', isSuggestionActive(s));
+      });
+    }
+
+    // Suggestions get their own chip style (see .suggestion-chip) — visually
+    // distinct from both the W×H inputs and the .size-chip style/sub-option
+    // selectors, since all three used to look too similar side by side.
+    function buildSuggestionsRow(groupKey) {
+      const row = document.createElement('div');
+      row.className = 'suggestion-row';
+      SUGGESTIONS[groupKey].forEach(s => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.dataset.w = s.w;
+        chip.dataset.h = s.h;
+        chip.className = 'suggestion-chip' + (isSuggestionActive(s) ? ' active' : '');
+        chip.textContent = fmtSuggestionLabel(s);
+        chip.addEventListener('click', () => {
+          applyDims(s.w, s.h);
+          renderFormatQuestions();
+        });
+        row.appendChild(chip);
+      });
+      return row;
+    }
+
+    function buildOrientationToggle() {
+      const wrap = document.createElement('div');
+      wrap.className = 'seg-toggle';
+      [
+        { val: 'landscape', icon: 'fa-image-landscape' },
+        { val: 'portrait', icon: 'fa-image-portrait' },
+      ].forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = detail.orientation === opt.val ? 'active' : '';
+        btn.innerHTML = `<i class="fa-regular ${opt.icon}"></i>`;
+        btn.addEventListener('click', () => setOrientation(opt.val));
+        wrap.appendChild(btn);
+      });
+      return wrap;
+    }
+
+    function buildSidesToggle() {
+      const wrap = document.createElement('div');
+      wrap.className = 'seg-toggle';
+      [
+        { val: '1', file: '1sidedicon.svg', label: '1-sided' },
+        { val: '2', file: '2sided.svg', label: '2-sided' },
+      ].forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = detail.sides === opt.val ? 'active' : '';
+        btn.innerHTML = `<img src="icons/${opt.file}" alt="">${opt.label}`;
+        btn.addEventListener('click', () => {
+          detail.sides = opt.val;
+          renderFormatQuestions();
+        });
+        wrap.appendChild(btn);
+      });
+      return wrap;
+    }
+
+    function buildSubOptionsRow() {
+      const row = document.createElement('div');
+      row.className = 'qgroup-row';
+      SUB_OPTIONS.forEach(opt => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'size-chip' + (detail.subOption === opt.key ? ' active' : '');
+        chip.textContent = opt.label;
+        chip.addEventListener('click', () => {
+          detail.subOption = opt.key;
+          if (opt.key === 'brochure-short' && !detail.shortPanelTouched && detail.width) {
+            detail.shortPanelWidth = Math.round((detail.width / 2) * 1000) / 1000;
+          }
+          renderFormatQuestions();
+        });
+        row.appendChild(chip);
+      });
+      return row;
+    }
+
+    function buildShortPanelField() {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = 'Short panel width (in)';
+      if (detail.shortPanelWidth == null && detail.width) {
+        detail.shortPanelWidth = Math.round((detail.width / 2) * 1000) / 1000;
+      }
+      const input = document.createElement('input');
+      input.type = 'number'; input.step = '0.125';
+      input.value = detail.shortPanelWidth ?? '';
+      input.addEventListener('input', () => {
+        detail.shortPanelTouched = true;
+        detail.shortPanelWidth = input.value === '' ? null : Number(input.value);
+        renderShapePreview();
+        updateGateChosenLabel();
+      });
+      field.append(label, input);
+      return field;
+    }
+
+    function buildViewsField() {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = 'Number of views (pages)';
+      field.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'dim-inputs';
+      const input = document.createElement('input');
+      input.type = 'number'; input.step = '4'; input.min = '4';
+      input.value = detail.views;
+      // Free-typing doesn't snap to a multiple of 4 (that would fight the
+      // user mid-keystroke) — snapping happens on blur/change instead.
+      input.addEventListener('input', () => {
+        const n = Number(input.value);
+        if (n) detail.views = n;
+        updateGateChosenLabel();
+        renderPageStepper();
+      });
+      input.addEventListener('change', () => {
+        let n = Math.round((Number(input.value) || 4) / 4) * 4;
+        if (n < 4) n = 4;
+        detail.views = n;
+        detail.pageIndex = 0;
+        renderFormatQuestions();
+      });
+      row.appendChild(input);
+      field.appendChild(row);
+
+      const hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.textContent = 'Menus with more than 4 views require a bound booklet.';
+      field.appendChild(hint);
+
+      return field;
+    }
+
+    function renderCardQuestions() {
+      formatQuestionsEl.appendChild(qgroup('Size', buildDimsField('W" × H"', buildOrientationToggle()), buildSuggestionsRow('card')));
+      formatQuestionsEl.appendChild(qgroup('Printed sides', buildSidesToggle()));
+    }
+
+    function renderFoldedPanelQuestions() {
+      formatQuestionsEl.appendChild(qgroup('Style', buildSubOptionsRow()));
+      if (detail.subOption === 'other') {
+        const field = document.createElement('div');
+        field.className = 'field';
+        const label = document.createElement('label');
+        label.textContent = 'Describe the fold';
+        const ta = document.createElement('textarea');
+        ta.value = detail.otherText;
+        ta.addEventListener('input', () => { detail.otherText = ta.value; });
+        field.append(label, ta);
+        formatQuestionsEl.appendChild(qgroup(null, field));
+      }
+      const foldedPanelSuggestionKey = detail.subOption === 'gatefold' ? 'gatefold' : 'brochure';
+      formatQuestionsEl.appendChild(qgroup(null, buildDimsField('Folded W" × H"', buildOrientationToggle()), buildSuggestionsRow(foldedPanelSuggestionKey)));
+      if (detail.subOption === 'brochure-short') {
+        formatQuestionsEl.appendChild(qgroup(null, buildShortPanelField()));
+      }
+    }
+
+    function renderBookletFolderQuestions() {
+      formatQuestionsEl.appendChild(qgroup(null, buildDimsField('Folded W" × H"', buildOrientationToggle()), buildSuggestionsRow('bookletFolder')));
+      formatQuestionsEl.appendChild(qgroup(null, buildViewsField()));
+    }
+
+    // The Save button at the end of the questions "locks in" the current
+    // answers — saving collapses the whole panel (see renderFormatDetail);
+    // the gate-chosen bar's separate "Edit" button is what reopens it.
+    function buildSaveRow() {
+      const row = document.createElement('div');
+      row.className = 'save-row';
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn-primary';
+      saveBtn.textContent = 'Save format';
+      saveBtn.addEventListener('click', () => {
+        detail.saved = true;
+        renderFormatDetail();
+      });
+      row.appendChild(saveBtn);
+      return row;
+    }
+
+    function renderFormatQuestions() {
+      formatQuestionsEl.innerHTML = '';
+      if (detail.group === 'card') renderCardQuestions();
+      else if (detail.group === 'foldedPanel') renderFoldedPanelQuestions();
+      else if (detail.group === 'bookletFolder') renderBookletFolderQuestions();
+      formatQuestionsEl.appendChild(buildSaveRow());
+      renderShapePreview();
+      updateGateChosenLabel();
+    }
+
+    /* ==========================================================================
+       Shape preview (right column) — reuses buildShapeSvg with dims/fold-lines
+       computed from whatever group is currently active. card & foldedPanel
+       use the folded/flat toggle; bookletFolder swaps that out for a
+       page-stepper instead (see below) since "flat" doesn't mean much once
+       there's more than one saddle-stitched spread to look at.
+       ========================================================================== */
+    function currentPreviewDims() {
+      const w = detail.width, h = detail.height;
+      if (w == null || h == null) return null;
+      if (detail.group === 'card') {
+        return { foldedW: w, foldedH: h, flatW: w, flatH: h, noFold: true };
+      }
+      // foldedPanel
+      let flatW;
+      if (detail.subOption === 'gatefold') flatW = w * 2;
+      else if (detail.subOption === 'brochure-short') flatW = w * 2 + (detail.shortPanelWidth || w / 2);
+      else flatW = w * 3;
+      return { foldedW: w, foldedH: h, flatW, flatH: h, noFold: false };
+    }
+
+    function currentFoldLines(state) {
+      if (detail.group === 'card') return [];
+      if (detail.subOption === 'gatefold') {
+        return state === 'flat'
+          ? [{ frac: 1 / 3, color: 'orange' }, { frac: 2 / 3, color: 'orange' }]
+          : [{ frac: 0.035, color: 'orange' }, { frac: 0.5, color: 'black' }, { frac: 0.965, color: 'orange' }];
+      }
+      if (detail.subOption === 'brochure-short') {
+        const dims = currentPreviewDims();
+        const f1 = dims.foldedW / dims.flatW;
+        const f2 = (dims.foldedW * 2) / dims.flatW;
+        return state === 'flat'
+          ? [{ frac: f1, color: 'orange' }, { frac: f2, color: 'orange' }]
+          : [{ frac: 0.05, color: 'orange' }];
+      }
+      // brochure & other
+      return state === 'flat'
+        ? [{ frac: 1 / 3, color: 'orange' }, { frac: 2 / 3, color: 'orange' }]
+        : [{ frac: 0.05, color: 'orange' }];
+    }
+
+    // Builds the frame sequence a viewer steps through: a lone cover, then
+    // 2-up spreads, then a lone back cover — e.g. views=4 -> [[1],[2,3],[4]],
+    // views=8 -> [[1],[2,3],[4,5],[6,7],[8]].
+    function bookletFrames(views) {
+      const frames = [[1]];
+      for (let p = 2; p < views; p += 2) frames.push([p, p + 1]);
+      frames.push([views]);
+      return frames;
+    }
+
+    // Like buildShapeSvg, but draws 1 or 2 pages side by side (each its own
+    // bordered panel, numbered) with a fold crease at the spine between them
+    // when there are two — keeps the same dimension-line treatment so
+    // measurements are still visible while stepping through pages.
+    function buildPageStepperSvg(pages, foldedW, foldedH) {
+      const n = pages.length;
+      const w = foldedW * n, h = foldedH;
+      const maxRectW = 278, maxRectH = 162;
+      const padLeft = 12, padRight = 50, padTop = 34, padBottom = 14;
+      const scale = Math.min(maxRectW / w, maxRectH / h);
+      const rectW = w * scale, rectH = h * scale;
+      const pageW = rectW / n;
+      const rectX = padLeft, rectY = padTop;
+      const canvasW = rectW + padLeft + padRight;
+      const canvasH = rectH + padTop + padBottom;
+
+      const pageRects = pages.map((num, i) => {
+        const x = rectX + i * pageW;
+        const cx = x + pageW / 2, cy = rectY + rectH / 2;
+        return `
+    <rect x="${x}" y="${rectY}" width="${pageW}" height="${rectH}" fill="#ffffff" stroke="#333" stroke-width="1.5" />
+    <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#333">${num}</text>`;
+      }).join('');
+
+      const creases = [];
+      for (let i = 1; i < n; i++) {
+        const x = rectX + i * pageW;
+        creases.push(`<line x1="${x}" y1="${rectY}" x2="${x}" y2="${rectY + rectH}" stroke="${FOLD_COLORS.orange}" stroke-width="2" />`);
+      }
+
+      const topY = rectY - 14;
+      const rightX = rectX + rectW + 16;
+
+      return `
+  <svg viewBox="0 0 ${canvasW} ${canvasH}" xmlns="http://www.w3.org/2000/svg">
+    <line x1="${rectX}" y1="${topY}" x2="${rectX + rectW}" y2="${topY}" stroke="#8a8f98" stroke-width="1" />
+    <line x1="${rectX}" y1="${topY - 4}" x2="${rectX}" y2="${topY + 4}" stroke="#8a8f98" stroke-width="1" />
+    <line x1="${rectX + rectW}" y1="${topY - 4}" x2="${rectX + rectW}" y2="${topY + 4}" stroke="#8a8f98" stroke-width="1" />
+    <text x="${rectX + rectW / 2}" y="${topY - 8}" text-anchor="middle" font-size="11" fill="#6b7280">${fmtNum(w)}"</text>
+
+    <line x1="${rightX}" y1="${rectY}" x2="${rightX}" y2="${rectY + rectH}" stroke="#8a8f98" stroke-width="1" />
+    <line x1="${rightX - 4}" y1="${rectY}" x2="${rightX + 4}" y2="${rectY}" stroke="#8a8f98" stroke-width="1" />
+    <line x1="${rightX - 4}" y1="${rectY + rectH}" x2="${rightX + 4}" y2="${rectY + rectH}" stroke="#8a8f98" stroke-width="1" />
+    <text x="${rightX + 10}" y="${rectY + rectH / 2}" text-anchor="middle" font-size="11" fill="#6b7280" transform="rotate(90 ${rightX + 10} ${rectY + rectH / 2})">${fmtNum(h)}"</text>
+    ${pageRects}
+    ${creases.join('')}
+  </svg>`;
+    }
+
+    function renderPageStepper() {
+      const frameEl = document.getElementById('pageStepperFrame');
+      const labelEl = document.getElementById('pageStepperLabel');
+      const prevBtn = document.getElementById('pageStepPrev');
+      const nextBtn = document.getElementById('pageStepNext');
+
+      if (detail.width == null || detail.height == null) {
+        frameEl.innerHTML = '<div class="preview-empty">Enter a size to preview it here.</div>';
+        labelEl.textContent = '';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const frames = bookletFrames(detail.views);
+      if (detail.pageIndex > frames.length - 1) detail.pageIndex = frames.length - 1;
+      if (detail.pageIndex < 0) detail.pageIndex = 0;
+      const pages = frames[detail.pageIndex];
+
+      frameEl.innerHTML = buildPageStepperSvg(pages, detail.width, detail.height);
+      labelEl.textContent = pages.length === 2
+        ? `Pages ${pages[0]}–${pages[1]} of ${detail.views}`
+        : (detail.pageIndex === 0 ? `Cover — page 1 of ${detail.views}` : `Back cover — page ${detail.views} of ${detail.views}`);
+
+      prevBtn.disabled = detail.pageIndex === 0;
+      nextBtn.disabled = detail.pageIndex === frames.length - 1;
+    }
+
+    document.getElementById('pageStepPrev').addEventListener('click', () => {
+      detail.pageIndex = Math.max(0, detail.pageIndex - 1);
+      renderPageStepper();
+    });
+    document.getElementById('pageStepNext').addEventListener('click', () => {
+      const frames = bookletFrames(detail.views);
+      detail.pageIndex = Math.min(frames.length - 1, detail.pageIndex + 1);
+      renderPageStepper();
+    });
+
+    const foldToggleEl = document.getElementById('foldToggle');
+    const pageStepperEl = document.getElementById('pageStepper');
+
+    function renderShapePreview() {
+      const shapeContentEl = document.getElementById('shapeContent');
+
+      if (detail.group === 'bookletFolder') {
+        foldToggleEl.style.display = 'none';
+        shapeContentEl.hidden = true;
+        pageStepperEl.hidden = false;
+        renderPageStepper();
+        return;
+      }
+
+      pageStepperEl.hidden = true;
+      shapeContentEl.hidden = false;
+
+      const dims = currentPreviewDims();
+      if (!dims) {
+        shapeContentEl.innerHTML = '<div class="preview-empty">Enter a size to preview it here.</div>';
+        foldToggleEl.style.display = 'none';
+        return;
+      }
+
+      if (dims.noFold) {
+        foldToggleEl.style.display = 'none';
+        shapeContentEl.innerHTML = `
+          <div class="shape-preview-label">flat</div>
+          <div>${buildShapeSvg(dims.foldedW, dims.foldedH, [])}</div>
+        `;
+        return;
+      }
+
+      foldToggleEl.style.display = '';
+      const w = detail.fold === 'folded' ? dims.foldedW : dims.flatW;
+      const h = detail.fold === 'folded' ? dims.foldedH : dims.flatH;
+      shapeContentEl.innerHTML = `
+        <div class="shape-preview-label">${detail.fold}</div>
+        <div>${buildShapeSvg(w, h, currentFoldLines(detail.fold))}</div>
+      `;
+      document.querySelectorAll('#foldToggle button').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === detail.fold);
+      });
+    }
+
+    foldToggleEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      detail.fold = btn.dataset.val;
+      renderShapePreview();
+    });
+
+    /* ==========================================================================
+       Menu Usage — multi-select trait chips. Replaces the old "help me
+       decide" panels; drives material/lamination recommendations downstream.
+       ========================================================================== */
+    const TRAITS = [
+      { key: 'changesFrequently', label: 'changes frequently' },
+      { key: 'highGuestVolume', label: 'is handled by a high number of guests each day' },
+      { key: 'outdoors', label: 'will be used outdoors' },
+      { key: 'mayGetWet', label: 'may get wet' },
+      { key: 'directSunlight', label: 'is exposed to direct sunlight' },
+      { key: 'sanitizedFrequently', label: 'is sanitized frequently' },
+      { key: 'longTermUse', label: 'is intended for long-term use (3-6 months)' },
+    ];
+    const traits = { selected: new Set() };
+    const traitChipsEl = document.getElementById('traitChips');
+
+    function renderTraits() {
+      traitChipsEl.innerHTML = '';
+      TRAITS.forEach(({ key, label }) => {
+        const isActive = traits.selected.has(key);
+
+        const item = document.createElement('label');
+        item.className = 'trait-item' + (isActive ? ' active' : '');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = isActive;
+        checkbox.addEventListener('change', () => {
+          if (traits.selected.has(key)) traits.selected.delete(key);
+          else traits.selected.add(key);
+          renderTraits();
+        });
+        item.appendChild(checkbox);
+
+        const span = document.createElement('span');
+        span.textContent = label;
+        item.appendChild(span);
+
+        traitChipsEl.appendChild(item);
+      });
+    }
+
+    renderTraits();
+    renderGate();
+    renderFormatDetail();
+  </script>
+
+</body>
+
+</html>
