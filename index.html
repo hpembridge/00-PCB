@@ -284,6 +284,15 @@
         font-size: var(--fontsize-body-md) !important;
         padding: 8px 16px !important;
       }
+      .explore-tabs {
+        flex-direction: row;
+        flex-wrap: wrap;
+        flex-basis: auto;
+      }
+      .design-direction-flyout {
+        width: 100%;
+        max-width: 100%;
+      }
     }
 
     .gate-card:hover .gate-carousel {
@@ -809,6 +818,266 @@
       display: flex;
       gap: 16px;
     }
+
+    /* New Menu — section header row (title + Design Direction button). */
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title-row .section-title {
+      margin-bottom: 0;
+    }
+
+    /* Gold accent pill, same visual language as the client's Figma "Design
+       Direction" tab (accent bg/border + red count badge). Scoped to the
+       whole "Your New Menu" section — see .flyout-body below for why. */
+    .design-direction-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 24px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-strong);
+      border-radius: var(--border-radius-full);
+      color: var(--text-primary);
+      font-size: var(--fontsize-body-sm);
+      font-family: var(--font-family-primary);
+      font-weight: var(--font-weight-bold);
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+
+    .design-direction-btn:hover {
+      opacity: .85;
+    }
+
+    .cart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: var(--border-radius-full);
+      background: var(--status-error-border);
+      color: var(--color-white);
+      font-size: 10px;
+      font-weight: var(--font-weight-bold);
+    }
+
+    /* Choice row — keep/explore buttons on the left, collapse chevron
+       (only relevant once "explore" is picked) pinned to the right. */
+    .choice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .explore-collapse-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      padding: 6px;
+      transition: color .15s;
+    }
+
+    .explore-collapse-btn:hover {
+      color: var(--text-secondary);
+    }
+
+    .explore-collapse-btn i {
+      display: inline-block;
+      transition: transform .15s;
+    }
+
+    .explore-collapse-btn.collapsed i {
+      transform: rotate(180deg);
+    }
+
+    .explore-preview-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+
+    .explore-preview-arrow-prev {
+      left: 4px;
+    }
+
+    .explore-preview-arrow-next {
+      right: 4px;
+    }
+
+    /* Vertical tab rail for switching which format the sizer configures —
+       plain text, no border/fill at all (matches Figma exactly): inactive
+       tabs are light-weight/tertiary, the active one is semibold and
+       text-interactive. Deliberately quieter than .size-chip so it reads as
+       sub-navigation rather than competing with the keep/explore decision
+       above it. */
+    .explore-tabs {
+      flex: 0 0 220px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .explore-tab {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-tertiary);
+      font-size: var(--fontsize-body-md);
+      font-weight: var(--font-weight-light);
+      font-family: var(--font-family-primary);
+      cursor: pointer;
+      transition: color .15s;
+    }
+
+    .explore-tab:hover {
+      color: var(--text-secondary);
+    }
+
+    .explore-tab.active {
+      color: var(--text-interactive);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .btn-add-option {
+      background: var(--interactive-pressed);
+      color: var(--color-white);
+      border: none;
+      border-radius: var(--border-radius-full);
+      padding: 6px 16px;
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+
+    .btn-add-option:hover {
+      opacity: .85;
+    }
+
+    /* Design Direction flyout — reads from every "Your New Menu" sub-panel
+       (just the format explorer today; Layout and Menu Engineering will add
+       their own .flyout-section later via the same renderCartSection()
+       helper). Fixed/overlay positioning, so it's unaffected by .page's
+       own max-width layout. */
+    .flyout-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-panel);
+      z-index: 10;
+    }
+
+    .flyout-overlay[hidden] {
+      display: none;
+    }
+
+    .design-direction-flyout {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 380px;
+      max-width: 90vw;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-default);
+      box-shadow: -4px 0 24px rgb(from var(--color-black) r g b / 0.12);
+      z-index: 11;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .design-direction-flyout[hidden] {
+      display: none;
+    }
+
+    .flyout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: var(--fontsize-heading-h6);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .flyout-close {
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .flyout-close:hover {
+      color: var(--text-primary);
+    }
+
+    .flyout-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .flyout-section-title {
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 10px;
+    }
+
+    .flyout-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border-tertiary);
+      border-radius: var(--border-radius-md);
+      margin-bottom: 8px;
+    }
+
+    .flyout-item-main {
+      min-width: 0;
+    }
+
+    .flyout-item-title {
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+    }
+
+    .flyout-item-notes {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+
+    .flyout-item-remove {
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .flyout-item-remove:hover {
+      color: var(--status-error-border);
+    }
   </style>
 </head>
 
@@ -902,9 +1171,56 @@
 
     <!-- 3. Design / Brand (stub) -->
     <div class="section">
-      <div class="section-title">
-        <span class="section-num">3</span>Your new menu
+      <div class="section-title-row">
+        <div class="section-title">
+          <span class="section-num">3</span>Your New Menu
+        </div>
+        <!-- Scoped to the whole section, not just the format explorer below —
+             the flyout it opens will also surface the Layout and Menu
+             Engineering sub-panels planned for this section later. -->
+        <button type="button" class="design-direction-btn" id="designDirectionBtn">
+          Design Direction
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
       </div>
+
+      <div class="qgroup" id="newMenuFormatChoice">
+        <div class="choice-row">
+          <div class="qgroup-row">
+            <button type="button" class="size-chip" data-choice="keep">I would like to keep my current format</button>
+            <button type="button" class="size-chip" data-choice="explore">I would like to explore new format and size options</button>
+          </div>
+          <button type="button" class="explore-collapse-btn" id="exploreCollapseBtn" aria-label="Collapse format explorer" hidden>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="exploreFormats" hidden>
+        <div id="exploreBody">
+          <div class="qgroup-label">Which format would you like to explore?</div>
+
+          <div class="size-shape-layout" id="exploreConfigurator">
+            <div class="explore-tabs" id="exploreFormatTabs"></div>
+
+            <div class="qcol">
+              <div id="exploreFields"></div>
+              <div class="save-row">
+                <button type="button" class="btn-add-option" id="exploreAddBtn">Add as Option</button>
+              </div>
+            </div>
+
+            <div class="preview-col">
+              <div class="shape-preview">
+                <button type="button" class="page-stepper-arrow explore-preview-arrow explore-preview-arrow-prev" id="explorePrevBtn" aria-label="Previous option"><i class="fa-solid fa-chevron-left"></i></button>
+                <div id="exploreShapeContent"></div>
+                <button type="button" class="page-stepper-arrow explore-preview-arrow explore-preview-arrow-next" id="exploreNextBtn" aria-label="Next option"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="field-row">
         <div class="field">
           <label>Your outlet website</label>
@@ -918,6 +1234,10 @@
             .eps, .pdf)</div>
         </div>
         <div class="field">
+          <label>Menu content / revisions</label>
+          <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload menu content or revisions</div>
+        </div>
+        <div class="field">
           <label>Brand guide</label>
           <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload brand guide (optional)</div>
         </div>
@@ -929,6 +1249,18 @@
     </div>
 
   </div>
+
+  <!-- Design Direction flyout — reads from every "Your New Menu" sub-panel.
+       Lives outside .page so its fixed positioning isn't affected by the
+       page's own max-width container. -->
+  <div class="flyout-overlay" id="flyoutOverlay" hidden></div>
+  <aside class="design-direction-flyout" id="designDirectionFlyout" hidden>
+    <div class="flyout-header">
+      <span>Design Direction</span>
+      <button type="button" class="flyout-close" id="flyoutCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="flyout-body" id="flyoutBody"></div>
+  </aside>
 
   <script>
     /* ==========================================================================
@@ -1895,6 +2227,482 @@
     });
 
     /* ==========================================================================
+       New Menu — format explorer + Design Direction flyout. The first
+       question is always "keep my current format" vs. "explore new format
+       and size options"; picking "explore" reveals a vertical tab rail (one
+       per format) that swaps the sizer fields below it, plus an "Add as
+       Option" button that queues a specific size. Queued options don't show
+       inline — they only surface in the Design Direction flyout (see
+       #designDirectionFlyout below), which is scoped to the whole "Your New
+       Menu" section (not just this format explorer) because the Layout and
+       Menu Engineering sub-panels planned for this section will feed the
+       same flyout later via renderCartSection(). Reuses
+       SUGGESTIONS/buildShapeSvg/fmtNum from the format gate above rather
+       than duplicating them.
+       ========================================================================== */
+    const EXPLORE_FORMATS = [
+      { key: 'booklet', label: 'Multi-Page Booklet', group: 'bookletFolder' },
+      { key: 'gatefold', label: 'Gatefold', group: 'foldedPanel' },
+      { key: 'trifold', label: 'Trifold', group: 'foldedPanel' },
+      { key: 'card', label: 'Card', group: 'card' },
+    ];
+
+    const explore = {
+      formatChoice: null,        // 'keep' | 'explore' | null — always starts unanswered
+      collapsed: false,          // whether the explorer body is collapsed via the chevron
+      activeFormat: 'booklet',   // which EXPLORE_FORMATS tab the sizer is currently configuring
+      width: null,
+      height: null,
+      orientation: 'portrait',
+      views: 8,
+      notSure: false,
+      notes: '',
+      options: [],               // queued { category, formatKey, label, width, height, views, notSure, notes }
+      previewIndex: 0,
+    };
+
+    // The keep/explore prompt itself is always visible — only the format
+    // tabs/sizer/preview below it are conditional, and only ever show once
+    // "explore new format and size options" has actually been picked. The
+    // collapse chevron is likewise only relevant once that body exists.
+    function syncNewMenuVisibility() {
+      document.querySelectorAll('#newMenuFormatChoice [data-choice]').forEach(b => {
+        b.classList.toggle('active', b.dataset.choice === explore.formatChoice);
+      });
+      const isExploring = explore.formatChoice === 'explore';
+      document.getElementById('exploreFormats').hidden = !isExploring;
+      document.getElementById('exploreCollapseBtn').hidden = !isExploring;
+    }
+
+    document.getElementById('exploreCollapseBtn').addEventListener('click', () => {
+      explore.collapsed = !explore.collapsed;
+      document.getElementById('exploreBody').hidden = explore.collapsed;
+      document.getElementById('exploreCollapseBtn').classList.toggle('collapsed', explore.collapsed);
+    });
+
+    document.querySelectorAll('#newMenuFormatChoice [data-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        explore.formatChoice = btn.dataset.choice;
+        syncNewMenuVisibility();
+      });
+    });
+
+    function exploreGroupFor(formatKey) {
+      const fmt = EXPLORE_FORMATS.find(f => f.key === formatKey);
+      return fmt ? fmt.group : null;
+    }
+
+    // Trifold and gatefold share the foldedPanel group but get different
+    // suggestion sets — mirrors SUGGESTIONS' 'brochure' vs. 'gatefold' split
+    // used by the current-menu format questions above.
+    function exploreSuggestionKey(formatKey) {
+      if (formatKey === 'card') return 'card';
+      if (formatKey === 'gatefold') return 'gatefold';
+      if (formatKey === 'trifold') return 'brochure';
+      return 'bookletFolder';
+    }
+
+    function setExploreActiveFormat(key) {
+      explore.activeFormat = key;
+      explore.width = null;
+      explore.height = null;
+      explore.orientation = 'portrait';
+      explore.views = 8;
+      explore.notSure = false;
+      explore.notes = '';
+    }
+
+    function applyExploreDims(w, h) {
+      if (explore.orientation === 'landscape') {
+        explore.width = Math.max(w, h);
+        explore.height = Math.min(w, h);
+      } else {
+        explore.width = Math.min(w, h);
+        explore.height = Math.max(w, h);
+      }
+    }
+
+    function isExploreSuggestionActive(s) {
+      if (explore.width == null || explore.height == null) return false;
+      const a = [explore.width, explore.height].sort((x, y) => x - y);
+      const b = [s.w, s.h].sort((x, y) => x - y);
+      return a[0] === b[0] && a[1] === b[1];
+    }
+
+    // Tabs are a single-select switch across all four formats — whichever
+    // is active decides what shows in the qcol below (dims, suggestions,
+    // and the views field for booklet). Switching tabs resets the sizer so
+    // a stale width/height/views from one format doesn't leak into another.
+    function renderExploreFormatTabs() {
+      const wrap = document.getElementById('exploreFormatTabs');
+      wrap.innerHTML = '';
+      EXPLORE_FORMATS.forEach(f => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'explore-tab' + (explore.activeFormat === f.key ? ' active' : '');
+        btn.textContent = f.label;
+        btn.addEventListener('click', () => {
+          if (explore.activeFormat === f.key) return;
+          setExploreActiveFormat(f.key);
+          renderExploreConfigurator();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    // Typing in the dims inputs only updates the suggestion highlighting +
+    // preview (not a full rebuild) so focus/cursor position isn't lost
+    // mid-keystroke — same discipline as buildDimsField above.
+    function buildExploreDimsField() {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = 'Folded W" × H"';
+      field.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'dim-inputs';
+      const wInput = document.createElement('input');
+      wInput.type = 'number'; wInput.step = '0.125'; wInput.placeholder = 'W';
+      wInput.value = explore.width ?? '';
+      wInput.disabled = explore.notSure;
+      const x = document.createElement('span');
+      x.textContent = '×';
+      const hInput = document.createElement('input');
+      hInput.type = 'number'; hInput.step = '0.125'; hInput.placeholder = 'H';
+      hInput.value = explore.height ?? '';
+      hInput.disabled = explore.notSure;
+      const unit = document.createElement('span');
+      unit.textContent = 'in';
+
+      wInput.addEventListener('input', () => {
+        explore.width = wInput.value === '' ? null : Number(wInput.value);
+        syncExploreSuggestionHighlight();
+        renderExplorePreview();
+      });
+      hInput.addEventListener('input', () => {
+        explore.height = hInput.value === '' ? null : Number(hInput.value);
+        syncExploreSuggestionHighlight();
+        renderExplorePreview();
+      });
+
+      row.append(wInput, x, hInput, unit);
+      row.appendChild(buildExploreOrientationToggle());
+      field.appendChild(row);
+      return field;
+    }
+
+    function buildExploreOrientationToggle() {
+      const wrap = document.createElement('div');
+      wrap.className = 'seg-toggle';
+      [
+        { val: 'landscape', icon: 'fa-image-landscape' },
+        { val: 'portrait', icon: 'fa-image-portrait' },
+      ].forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = explore.orientation === opt.val ? 'active' : '';
+        btn.innerHTML = `<i class="fa-regular ${opt.icon}"></i>`;
+        btn.addEventListener('click', () => {
+          if (explore.orientation === opt.val) return;
+          explore.orientation = opt.val;
+          if (explore.width != null && explore.height != null) {
+            const tmp = explore.width;
+            explore.width = explore.height;
+            explore.height = tmp;
+          }
+          renderExploreConfigurator();
+        });
+        wrap.appendChild(btn);
+      });
+      return wrap;
+    }
+
+    function syncExploreSuggestionHighlight() {
+      document.querySelectorAll('#exploreFields .suggestion-chip[data-w]').forEach(chip => {
+        const s = { w: Number(chip.dataset.w), h: Number(chip.dataset.h) };
+        chip.classList.toggle('active', isExploreSuggestionActive(s));
+      });
+    }
+
+    function buildExploreSuggestionsRow(formatKey) {
+      const row = document.createElement('div');
+      row.className = 'suggestion-row';
+      const key = exploreSuggestionKey(formatKey);
+      SUGGESTIONS[key].forEach(s => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.dataset.w = s.w;
+        chip.dataset.h = s.h;
+        chip.className = 'suggestion-chip' + (isExploreSuggestionActive(s) ? ' active' : '');
+        const first = explore.orientation === 'landscape' ? Math.max(s.w, s.h) : Math.min(s.w, s.h);
+        const second = explore.orientation === 'landscape' ? Math.min(s.w, s.h) : Math.max(s.w, s.h);
+        const prefix = s.label ? `${s.label} — ` : '';
+        chip.textContent = `${prefix}${fmtNum(first)}x${fmtNum(second)}`;
+        chip.addEventListener('click', () => {
+          explore.notSure = false;
+          applyExploreDims(s.w, s.h);
+          renderExploreConfigurator();
+        });
+        row.appendChild(chip);
+      });
+
+      const notSureBtn = document.createElement('button');
+      notSureBtn.type = 'button';
+      notSureBtn.className = 'suggestion-chip' + (explore.notSure ? ' active' : '');
+      notSureBtn.textContent = 'Not Sure';
+      notSureBtn.addEventListener('click', () => {
+        explore.notSure = !explore.notSure;
+        if (explore.notSure) {
+          explore.width = null;
+          explore.height = null;
+        }
+        renderExploreConfigurator();
+      });
+      row.appendChild(notSureBtn);
+
+      return row;
+    }
+
+    function buildExploreViewsField() {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = 'Number of views (pages)';
+      field.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'dim-inputs';
+      const input = document.createElement('input');
+      input.type = 'number'; input.step = '4'; input.min = '4';
+      input.value = explore.views;
+      // Free-typing doesn't snap to a multiple of 4 — snapping happens on
+      // blur/change instead, same as buildViewsField above.
+      input.addEventListener('input', () => {
+        const n = Number(input.value);
+        if (n) explore.views = n;
+      });
+      input.addEventListener('change', () => {
+        let n = Math.round((Number(input.value) || 4) / 4) * 4;
+        if (n < 4) n = 4;
+        explore.views = n;
+        renderExploreConfigurator();
+      });
+      row.appendChild(input);
+      field.appendChild(row);
+
+      const hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.textContent = 'Menus with more than 4 views require a bound booklet.';
+      field.appendChild(hint);
+
+      return field;
+    }
+
+    function buildExploreNotesField() {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = 'Notes';
+      const ta = document.createElement('textarea');
+      ta.placeholder = 'e.g. this format may better fit the content';
+      ta.value = explore.notes;
+      ta.addEventListener('input', () => { explore.notes = ta.value; });
+      field.append(label, ta);
+      return field;
+    }
+
+    function renderExploreConfigurator() {
+      renderExploreFormatTabs();
+
+      const fieldsEl = document.getElementById('exploreFields');
+      fieldsEl.innerHTML = '';
+      fieldsEl.appendChild(qgroup(null, buildExploreDimsField(), buildExploreSuggestionsRow(explore.activeFormat)));
+      if (exploreGroupFor(explore.activeFormat) === 'bookletFolder') {
+        fieldsEl.appendChild(qgroup(null, buildExploreViewsField()));
+      }
+      fieldsEl.appendChild(qgroup(null, buildExploreNotesField()));
+
+      renderExplorePreview();
+    }
+
+    document.getElementById('exploreAddBtn').addEventListener('click', () => {
+      if (!explore.activeFormat) return;
+      if (!explore.notSure && (explore.width == null || explore.height == null)) return;
+
+      const fmt = EXPLORE_FORMATS.find(f => f.key === explore.activeFormat);
+      explore.options.push({
+        category: 'Format', // the flyout is shared with Layout/Menu Engineering
+        // sub-panels planned for this section later — tagged now so it's
+        // ready to display a mix of categories without a rework.
+        formatKey: explore.activeFormat,
+        label: fmt.label,
+        width: explore.notSure ? null : explore.width,
+        height: explore.notSure ? null : explore.height,
+        views: fmt.group === 'bookletFolder' ? explore.views : null,
+        notSure: explore.notSure,
+        notes: explore.notes.trim(),
+      });
+      explore.previewIndex = explore.options.length - 1;
+      updateDesignDirectionBadge();
+      renderFlyout();
+      renderExplorePreview();
+    });
+
+    function optionLabel(opt) {
+      const sizeStr = opt.notSure || opt.width == null ? 'size TBD' : `${fmtNum(opt.width)}x${fmtNum(opt.height)}`;
+      const viewsStr = opt.views ? `, ${opt.views} views` : '';
+      return `${sizeStr} ${opt.label.toLowerCase()}${viewsStr}`;
+    }
+
+    // foldedPanel formats get their folded-state fold lines drawn on the
+    // preview — mirrors currentFoldLines('folded') above, just without a
+    // flat/folded toggle since this preview only ever shows the folded size.
+    function exploreFoldLines(formatKey) {
+      if (formatKey === 'gatefold') {
+        return [{ frac: 0.035, color: 'orange' }, { frac: 0.5, color: 'black' }, { frac: 0.965, color: 'orange' }];
+      }
+      if (formatKey === 'trifold') {
+        return [{ frac: 0.05, color: 'orange' }];
+      }
+      return [];
+    }
+
+    function renderExplorePreview() {
+      const contentEl = document.getElementById('exploreShapeContent');
+      const prevBtn = document.getElementById('explorePrevBtn');
+      const nextBtn = document.getElementById('exploreNextBtn');
+
+      if (explore.options.length === 0) {
+        contentEl.innerHTML = '<div class="preview-empty">Enter a size to preview it here.</div>';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      if (explore.previewIndex < 0) explore.previewIndex = 0;
+      if (explore.previewIndex > explore.options.length - 1) explore.previewIndex = explore.options.length - 1;
+
+      const opt = explore.options[explore.previewIndex];
+      prevBtn.disabled = explore.previewIndex === 0;
+      nextBtn.disabled = explore.previewIndex === explore.options.length - 1;
+
+      if (opt.notSure || opt.width == null || opt.height == null) {
+        contentEl.innerHTML = `<div class="preview-empty">Size still TBD for this ${opt.label.toLowerCase()}.</div>`;
+        return;
+      }
+
+      const group = exploreGroupFor(opt.formatKey);
+      const labelParts = [opt.label];
+      if (group === 'bookletFolder' && opt.views) labelParts.push(`${opt.views} views`);
+
+      contentEl.innerHTML = `
+        <div class="shape-preview-label">${labelParts.join(' — ')}</div>
+        <div>${buildShapeSvg(opt.width, opt.height, exploreFoldLines(opt.formatKey))}</div>
+      `;
+    }
+
+    document.getElementById('explorePrevBtn').addEventListener('click', () => {
+      explore.previewIndex = Math.max(0, explore.previewIndex - 1);
+      renderExplorePreview();
+    });
+    document.getElementById('exploreNextBtn').addEventListener('click', () => {
+      explore.previewIndex = Math.min(explore.options.length - 1, explore.previewIndex + 1);
+      renderExplorePreview();
+    });
+
+    /* ==========================================================================
+       Design Direction flyout — a slide-over surfacing everything collected
+       across "Your New Menu"'s sub-panels. Only the format explorer feeds it
+       today (via explore.options); Layout and Menu Engineering will each add
+       their own renderCartSection() call here once those panels exist, so
+       the flyout doesn't need reworking to display a mix of categories.
+       ========================================================================== */
+    function updateDesignDirectionBadge() {
+      const total = explore.options.length; // + future category counts, once they exist
+      document.getElementById('cartBadge').textContent = total;
+    }
+
+    function renderCartSection(title, items, renderItem) {
+      const section = document.createElement('div');
+      section.className = 'flyout-section';
+
+      const heading = document.createElement('div');
+      heading.className = 'flyout-section-title';
+      heading.textContent = `${title} (${items.length})`;
+      section.appendChild(heading);
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'hint';
+        empty.textContent = 'Nothing added yet.';
+        section.appendChild(empty);
+        return section;
+      }
+
+      items.forEach((item, idx) => section.appendChild(renderItem(item, idx)));
+      return section;
+    }
+
+    function renderFormatCartItem(opt, idx) {
+      const row = document.createElement('div');
+      row.className = 'flyout-item';
+
+      const main = document.createElement('div');
+      main.className = 'flyout-item-main';
+      const title = document.createElement('div');
+      title.className = 'flyout-item-title';
+      title.textContent = optionLabel(opt);
+      main.appendChild(title);
+      if (opt.notes) {
+        const notes = document.createElement('div');
+        notes.className = 'flyout-item-notes';
+        notes.textContent = opt.notes;
+        main.appendChild(notes);
+      }
+      row.appendChild(main);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'flyout-item-remove';
+      remove.setAttribute('aria-label', 'Remove');
+      remove.innerHTML = '<i class="fa-regular fa-trash-can"></i>';
+      remove.addEventListener('click', () => {
+        explore.options.splice(idx, 1);
+        if (explore.previewIndex >= explore.options.length) explore.previewIndex = explore.options.length - 1;
+        updateDesignDirectionBadge();
+        renderFlyout();
+        renderExplorePreview();
+      });
+      row.appendChild(remove);
+
+      return row;
+    }
+
+    function renderFlyout() {
+      const body = document.getElementById('flyoutBody');
+      body.innerHTML = '';
+      body.appendChild(renderCartSection('Format', explore.options, renderFormatCartItem));
+      // Layout and Menu Engineering will each add their own
+      // renderCartSection(...) call here once those sub-panels exist.
+    }
+
+    function openFlyout() {
+      renderFlyout();
+      document.getElementById('flyoutOverlay').hidden = false;
+      document.getElementById('designDirectionFlyout').hidden = false;
+    }
+
+    function closeFlyout() {
+      document.getElementById('flyoutOverlay').hidden = true;
+      document.getElementById('designDirectionFlyout').hidden = true;
+    }
+
+    document.getElementById('designDirectionBtn').addEventListener('click', openFlyout);
+    document.getElementById('flyoutCloseBtn').addEventListener('click', closeFlyout);
+    document.getElementById('flyoutOverlay').addEventListener('click', closeFlyout);
+
+    /* ==========================================================================
        Menu Usage — multi-select trait chips. Replaces the old "help me
        decide" panels; drives material/lamination recommendations downstream.
        ========================================================================== */
@@ -1939,6 +2747,10 @@
     renderTraits();
     renderGate();
     renderFormatDetail();
+    syncNewMenuVisibility();
+    renderExploreConfigurator();
+    updateDesignDirectionBadge();
+    renderExplorePreview();
   </script>
 
 </body>
