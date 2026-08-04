@@ -1638,6 +1638,7 @@
            only invite an answer we can't act on and the whole block drops out. -->
       <div class="qgroup" id="newMenuFormatChoice">
         <div class="qgroup-label">Would you like to keep your current format?</div>
+        <span class="hint">Format describes the menu's physical size, shape, and folds.</span>
         <div class="choice-row">
           <div class="qgroup-row">
             <button type="button" class="size-chip" data-choice="keep">Keep my current format</button>
@@ -1647,8 +1648,6 @@
             <i class="fa-solid fa-chevron-down"></i>
           </button>
         </div>
-                <span class="hint">Format describes the menu's physical size, shape, and folds.</span>
-
       </div>
 
       <!-- Deliberately not a second format configurator. At this point in the
@@ -3627,6 +3626,125 @@
         emphasisQuestionsEl.appendChild(group);
       });
     }
+
+    /* ====================================================================
+       Submit — hands the brief off to summary.html.
+
+       Deliberately generic: it walks the rendered form rather than reading
+       the state objects, so questions added later show up on the summary
+       with no extra wiring. Only visible controls are read, which is what
+       makes the branching work — an unanswered fork's hidden questions
+       simply aren't there to collect. Answers ride over in sessionStorage;
+       there's no back end yet, so nothing is posted anywhere.
+       ==================================================================== */
+
+    // A visible element has layout. Covers [hidden], display:none and any
+    // hidden ancestor in one check.
+    function isShown(el) {
+      return !!el && el.getClientRects().length > 0;
+    }
+
+    function chipText(el) {
+      const title = el.querySelector('.path-card-title');
+      return (title ? title.textContent : (el.getAttribute('aria-label') || el.textContent)).trim();
+    }
+
+    // Answer-bearing blocks, in document order. .field and .qgroup are the
+    // two question wrappers; the rest are answer widgets that sometimes sit
+    // on their own (a chip row or toggle mounted straight into a section).
+    const ANSWER_SEL = '.field, .qgroup, .path-row, .trait-list, .seg-toggle, .qgroup-row';
+
+    function answerLabel(block) {
+      const own = block.querySelector(':scope > label, :scope > .qgroup-label, :scope > .trait-lead');
+      if (own) return own.textContent.trim();
+
+      // Mounted widgets: the label is the nearest preceding label-ish sibling.
+      let sib = block.previousElementSibling;
+      while (sib) {
+        if (sib.matches('.qgroup-label, .trait-lead, label, .subsection')) return sib.textContent.trim();
+        sib = sib.previousElementSibling;
+      }
+      return '';
+    }
+
+    function answerValue(block) {
+      const parts = [];
+
+      // W × H pairs read as a dimension, not as two unrelated numbers, so they
+      // are pulled out ahead of the generic control sweep (which skips them).
+      block.querySelectorAll('.dim-inputs').forEach(dims => {
+        const nums = [...dims.querySelectorAll('input')]
+          .filter(isShown).map(input => input.value.trim()).filter(Boolean);
+        if (nums.length) parts.push(nums.join(' × '));
+      });
+
+      block.querySelectorAll('input, textarea, select').forEach(ctrl => {
+        if (!isShown(ctrl) || ctrl.closest('.dim-inputs')) return;
+        if (ctrl.type === 'checkbox' || ctrl.type === 'radio') {
+          if (!ctrl.checked) return;
+          const owner = ctrl.closest('.trait-item, label');
+          parts.push(owner ? owner.textContent.trim() : ctrl.value);
+          return;
+        }
+        if (ctrl.tagName === 'SELECT') {
+          const opt = ctrl.selectedOptions[0];
+          if (opt) parts.push(opt.textContent.trim());
+          return;
+        }
+        if (ctrl.value.trim()) parts.push(ctrl.value.trim());
+      });
+
+      // .suggestion-chip is left out on purpose — it's a shortcut for filling
+      // the W × H inputs, so reporting it too just repeats the size.
+      block.querySelectorAll('.size-chip.active, .path-card.active, .seg-toggle button.active')
+        .forEach(el => { if (isShown(el)) parts.push(chipText(el)); });
+
+      return parts.filter(Boolean).join(' · ');
+    }
+
+    function collectBrief() {
+      const sections = [];
+
+      document.querySelectorAll('.page > .section').forEach(sec => {
+        const titleEl = sec.querySelector('.section-title');
+        const numEl = sec.querySelector('.section-num');
+        const title = titleEl
+          ? titleEl.textContent.replace(numEl ? numEl.textContent : '', '').trim()
+          : '';
+
+        const blocks = [...sec.querySelectorAll(ANSWER_SEL)].filter(isShown);
+        const answers = [];
+
+        blocks.forEach(block => {
+          // Skip a block whose answers a shallower block already reported.
+          if (blocks.some(other => other !== block && other.contains(block))) return;
+          const value = answerValue(block);
+          if (!value) return;
+          answers.push({ label: answerLabel(block), value });
+        });
+
+        if (answers.length) sections.push({ title, answers });
+      });
+
+      return {
+        submittedAt: new Date().toISOString(),
+        // The one thing worth saying in the form's own voice rather than as a
+        // list of fields — section 2 builds this sentence already.
+        formatSummary: gate.selectedFormat ? (gateChosenSentence() || null) : null,
+        sections,
+      };
+    }
+
+    document.querySelector('.submit-btn').addEventListener('click', () => {
+      try {
+        sessionStorage.setItem('briefSubmission', JSON.stringify(collectBrief()));
+      } catch (err) {
+        // Private-mode storage failure shouldn't strand the user on the form —
+        // summary.html handles an empty payload on its own.
+        console.warn('Could not stash the brief:', err);
+      }
+      window.location.href = 'summary.html';
+    });
 
     renderTraits();
     renderGate();
