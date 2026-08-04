@@ -88,12 +88,27 @@
       margin-left: 34px;
     }
 
+    /* Same voice as .section-sub, but sitting under a subsection heading
+       rather than a numbered section title — so it loses the indent that
+       clears the number badge. */
+    .section-sub-inline {
+      margin-left: 0;
+      margin-top: -8px;
+    }
+
     /* Fields */
     .field-row {
       display: flex;
       gap: 16px;
       flex-wrap: wrap;
       margin-bottom: 16px;
+    }
+
+    /* The row's bottom margin is spacing *between* rows — when it's the last
+       thing in a section the section's own padding is already doing that job,
+       and the extra 16px makes the card look bottom-heavy. */
+    .field-row:last-child {
+      margin-bottom: 0;
     }
 
     .field {
@@ -161,7 +176,16 @@
       font-weight: var(--font-weight-light);
     }
 
+    /* Centering is done with flex rather than text-align + display:block on
+       the icon: the Font Awesome kit swaps each <i> for an <svg>, so an
+       `i`-only rule silently stops applying and the glyph drifts to the
+       left edge. Targeting both elements keeps it centered either way. */
     .file-drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       border: 1.5px dashed var(--border-default);
       border-radius: var(--border-radius-md);
       padding: 20px;
@@ -177,10 +201,11 @@
       background: var(--interactive-bg-subtle);
     }
 
-    .file-drop i {
+    .file-drop i,
+    .file-drop svg {
       font-size: 20px;
-      display: block;
-      margin-bottom: 8px;
+      height: 20px;
+      width: auto;
       color: var(--text-tertiary);
     }
 
@@ -486,6 +511,12 @@
       gap: 8px;
     }
 
+    /* Same cascade issue as .gate-wrap[hidden] — display:flex on the class
+       alone beats the UA [hidden] rule at equal specificity. */
+    .qgroup[hidden] {
+      display: none;
+    }
+
     .qgroup-label {
       font-size: var(--fontsize-body-sm);
       font-weight: var(--font-weight-semibold);
@@ -534,13 +565,55 @@
       color: var(--text-primary);
     }
 
+    /* Printed sides only. The labelled variant needs a stronger selected
+       state than the icon-only orientation toggle: two words sitting side by
+       side with nothing but a colour shift between them read as "one of these
+       is disabled" rather than "this one is chosen". Recessed track, raised
+       pill on the selection. Orientation keeps the bare styling above. */
+    .seg-toggle.seg-sides {
+      padding: 3px;
+      gap: 2px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius-full);
+    }
+
+    .seg-toggle.seg-sides button {
+      border: 1px solid transparent;
+      padding: 7px 16px;
+      font-family: var(--font-family-primary);
+      font-size: var(--fontsize-body-sm);
+      gap: 8px;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+
+    .seg-toggle.seg-sides button:hover:not(.active) {
+      color: var(--text-secondary);
+    }
+
+    .seg-toggle.seg-sides button:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 1px;
+    }
+
+    .seg-toggle.seg-sides button.active {
+      background: var(--bg-surface);
+      border-color: var(--interactive-default);
+      color: var(--interactive-default);
+    }
+
     .seg-toggle button img {
       width: 14px;
       height: 14px;
+      /* The icons are flat SVG files, so `color` can't reach them — opacity
+         is what ties them to the selected/unselected state instead. An invert
+         filter used to run here, which turned the selected icon white and made
+         it vanish against the pill. */
+      opacity: .45;
     }
 
     .seg-toggle button.active img {
-      filter: brightness(0) invert(1);
+      opacity: 1;
     }
 
     /* W × H style inputs, reused for folded size / short panel width */
@@ -992,6 +1065,14 @@
       border-top: 1px solid var(--border-subtle);
     }
 
+    /* Nothing above it to divide from — happens in section 3 before the
+       current menu has been described. */
+    .subsection.no-rule {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
     /* Emphasis questions need far more air between them than the 8px .qgroup
        gap, since each one ends in a textarea the next label would otherwise
        butt right up against. */
@@ -1008,6 +1089,31 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    /* Shortlist panel that opens under "Explore other options". Without its
+       own spacing the first question label sits flush against the chip row
+       above it and the two questions run together. */
+    .explore-picks {
+      margin-top: 20px;
+    }
+
+    .explore-picks-body {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* display:flex on the class alone beats the UA [hidden] rule at equal
+       specificity — same cascade issue as .qgroup[hidden]. */
+    .explore-picks-body[hidden] {
+      display: none;
+    }
+
+    /* .trait-list carries a bottom margin for its standalone use in section 2;
+       inside a .qgroup the parent's gap is already the spacing. */
+    .explore-picks .trait-list {
+      margin-bottom: 0;
     }
 
     .explore-collapse-btn {
@@ -1106,9 +1212,53 @@
       color: var(--text-secondary);
     }
 
-    .explore-insert-note i {
+    /* display:flex above outranks the UA [hidden] rule on specificity, so
+       hiding one of these from JS needs saying explicitly. */
+    .explore-insert-note[hidden] {
+      display: none;
+    }
+
+    .explore-insert-note i,
+    .explore-insert-note svg {
       margin-top: 2px;
+      flex: none;
       color: var(--accent-default);
+    }
+
+    /* Inline checkbox that rides along in a .dim-inputs row — the folded /
+       staggered flags next to the insert count. */
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      height: 36px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--border-radius-full);
+      font-size: var(--fontsize-body-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+
+    .inline-check:hover {
+      border-color: var(--interactive-default);
+    }
+
+    .inline-check.active {
+      border-color: var(--interactive-default);
+      background: var(--interactive-bg-subtle);
+      color: var(--text-interactive);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .inline-check input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--interactive-default);
+      cursor: pointer;
     }
 
     /* Prototype stand-in for a real upload — clicking the drop zone toggles
@@ -1412,33 +1562,21 @@
     <div class="section">
       <div class="section-title"><span class="section-num">1</span>Your Information</div>
       <div class="field-row">
-        <div class="row-group">
-          <div class="field">
-            <label>Your name</label>
-            <input type="text" placeholder="Jamie Rivera" />
-          </div>
-          <div class="field">
-            <label>Your email</label>
-            <input type="email" placeholder="jamie@restaurant.com" />
-          </div>
-        </div>
-      </div>
-
-      <div class="field-row">
         <div class="field">
-          <label>Your outlet website</label>
-          <input type="url" placeholder="https://yourrestaurant.com" />
+          <label>Your name</label>
+          <input type="text" placeholder="Jamie Rivera" />
+        </div>
+        <div class="field">
+          <label>Your email</label>
+          <input type="email" placeholder="jamie@restaurant.com" />
         </div>
       </div>
-
     </div>
 
     <!-- 2. Your current menu — physical format only. Everything about how
          the new menu should *look* is deferred to section 4. -->
     <div class="section">
       <div class="section-title"><span class="section-num">2</span>Your Current Menu</div>
-      <div class="section-sub">Tell us about the menu you have today.</div>
-      <div class="trait-lead">Your menu&hellip;</div>
       <div class="trait-list" id="traitChips"></div>
       <div class="gate-wrap" id="gateWrap"></div>
 
@@ -1485,13 +1623,6 @@
 
       </div>
 
-      <div class="field-row field-row-spaced">
-        <div class="field">
-          <label>How many of this menu do you have printed today?</label>
-          <input type="number" placeholder="e.g. 150" />
-          <span class="hint">A rough number is fine — it helps us gauge your reprint cycle.</span>
-        </div>
-      </div>
     </div>
 
     <!-- 3. Your new menu — format, then design, in that order. Format comes
@@ -1502,6 +1633,9 @@
     <div class="section">
       <div class="section-title"><span class="section-num">3</span>Your New Menu</div>
 
+      <!-- Only asked of a self-contained menu. If the current menu lives in a
+           holder the format is fixed by the hardware, so the question would
+           only invite an answer we can't act on and the whole block drops out. -->
       <div class="qgroup" id="newMenuFormatChoice">
         <div class="qgroup-label">Would you like to keep your current format?</div>
         <div class="choice-row">
@@ -1513,29 +1647,27 @@
             <i class="fa-solid fa-chevron-down"></i>
           </button>
         </div>
+                <span class="hint">Format describes the menu's physical size, shape, and folds.</span>
+
       </div>
 
-      <div id="exploreFormats" hidden>
-        <div id="exploreBody">
-          <div class="qgroup-label">Which format would you like to explore?</div>
+      <!-- Deliberately not a second format configurator. At this point in the
+           form the client is telling us what they're curious about, not
+           specifying a job — so it's a shortlist plus a place to name sizes
+           they already have in mind. -->
+      <div id="exploreFormats" class="explore-picks" hidden>
+        <div id="exploreBody" class="explore-picks-body">
+          <div class="qgroup">
+            <div class="qgroup-label">Which formats should we look at?</div>
+            <span class="hint">Check anything you're open to — we'll price and mock up what fits your content.</span>
+            <div class="trait-list" id="exploreFormatChecks"></div>
+          </div>
 
-          <div class="size-shape-layout" id="exploreConfigurator">
-            <div class="explore-tabs" id="exploreFormatTabs"></div>
-
-            <div class="qcol">
-              <div id="exploreFields"></div>
-              <div class="save-row">
-                <button type="button" class="btn-add-option" id="exploreAddBtn">Add as Option</button>
-              </div>
-            </div>
-
-            <div class="preview-col">
-              <div class="shape-preview">
-                <button type="button" class="page-stepper-arrow explore-preview-arrow explore-preview-arrow-prev" id="explorePrevBtn" aria-label="Previous option"><i class="fa-solid fa-chevron-left"></i></button>
-                <div id="exploreShapeContent"></div>
-                <button type="button" class="page-stepper-arrow explore-preview-arrow explore-preview-arrow-next" id="exploreNextBtn" aria-label="Next option"><i class="fa-solid fa-chevron-right"></i></button>
-              </div>
-            </div>
+          <div class="qgroup">
+            <label class="qgroup-label" for="exploreNotes">Sizes or ideas you have in mind</label>
+            <span class="hint">If you already know a size you want to see — even roughly — put it here. Width
+              first is handy but not required; "about 6 inches wide by a foot tall" works fine.</span>
+            <textarea id="exploreNotes" placeholder="e.g. Try the booklet at 5.5x8.5, and something close to a 6x12 table menu."></textarea>
           </div>
         </div>
       </div>
@@ -1544,7 +1676,7 @@
            already has — NOT about which assets they happen to own. A client can
            have a full brand guide and still want help with menu layout, so path
            A can open the style browser too (see #designBrowseToo). -->
-      <div class="subsection">
+      <div class="subsection" id="designSubsection">
         <div class="qgroup-label">How would you like us to approach the design?</div>
       </div>
 
@@ -1635,8 +1767,6 @@
          "menu revisions" never gets filed as a design reference. -->
     <div class="section">
       <div class="section-title"><span class="section-num">4</span>Your Menu Content</div>
-      <div class="section-sub">What are we working with?</div>
-
       <div class="field-row">
         <div class="field">
           <label>Current menu</label>
@@ -1657,27 +1787,31 @@
             placeholder="e.g. Prices are still being finalized — we'll send updates next week."></textarea>
         </div>
       </div>
-    </div>
 
-    <!-- 5. Strategy. Client-facing framing only — internally this is the menu
-         engineering input that drives placement and hierarchy, but none of
-         that vocabulary belongs on the page.
+      <!-- Strategy, folded into the content section — it's the same
+           conversation from the client's side ("here's what's on the menu,
+           here's what matters most on it"), and splitting it out made them
+           answer twice about the same items.
 
-         Three open questions, all the same shape and all rendered from
-         EMPHASIS_QUESTIONS: a prompt, a "things to consider" disclosure
-         holding the questions we want people thinking about, and one
-         textarea. The markup below is just a mount point — see the JS. -->
-    <div class="section">
-      <div class="section-title"><span class="section-num">5</span>What Should Your Menu Emphasize?</div>
-      <div class="section-sub">Tell us which items you'd like to draw attention to — and which you'd rather not. We'll
-        use this to guide placement, hierarchy, and visual emphasis.</div>
+           Client-facing framing only: internally this is the menu engineering
+           input that drives placement and hierarchy, but none of that
+           vocabulary belongs on the page. Three open questions, all the same
+           shape and all rendered from EMPHASIS_QUESTIONS — a prompt, a "things
+           to consider" disclosure, and one textarea. The div below is just a
+           mount point; see the JS. -->
+      <div class="subsection">
+        <div class="trait-lead">Menu Engineering</div>
+      </div>
+      <div class="section-sub section-sub-inline">
+        These questions help our designers make decisions about the layout that help you sell more!
+      </div>
 
       <div class="qstack" id="emphasisQuestions"></div>
     </div>
 
-    <!-- 6. Final details -->
+    <!-- 5. Final details -->
     <div class="section">
-      <div class="section-title"><span class="section-num">6</span>Final Details</div>
+      <div class="section-title"><span class="section-num">5</span>Final Details</div>
 
       <div class="field-row">
         <div class="field">
@@ -1809,21 +1943,15 @@
         countHint: 'A ring binder holds as many inserts as you need.',
       },
       bands: {
+        // No native photo field — bands only need one if the insert is folded
+        // or staggered, which the checkboxes on the insert count ask about.
         inserts: 'flat', sides: 'one',
-        note: 'Bands hold flat inserts reliably. Some folded inserts work too — send a photo and we\'ll tell you.',
-        photo: 'A photo lets us check the band spacing against your insert.',
       },
       menuCord: {
         inserts: 'bound', sides: 'one',
-        note: 'A menu cord binds through a fold, so the insert has to be a folder or a booklet.',
+        note: 'A menu cord binds through a fold, so just tell us the folded size and how many views it has.',
       },
     };
-
-    // Bound-insert holders ask which of the two bound formats the insert is.
-    const CORD_INSERT_FORMATS = [
-      { key: 'folder', label: 'Folder', views: 4 },
-      { key: 'booklet', label: 'Multi-Page Booklet', views: 8 },
-    ];
 
     function holderSpec(formatKey) {
       return HOLDER_SPECS[formatKey] || null;
@@ -2003,6 +2131,9 @@
       resetDetailState(illus.key);
       renderGate();
       renderFormatDetail();
+      // Section 3's first question depends on standalone-vs-holder, so it has
+      // to re-evaluate whenever the family changes here.
+      syncNewMenuVisibility();
     }
 
     function renderFormatDetail() {
@@ -2095,11 +2226,24 @@
       if (detail.group === 'holder') {
         const spec = holderSpec(detail.formatKey);
         const illus = illustrationFor(detail.formatKey);
+        const held = illus ? illus.article : 'is held by a holder';
+
+        // A bound insert is described the same way a free-standing one is —
+        // folder vs. booklet falls out of the view count, so there's no
+        // separate format word (or insert count) to report.
+        if (spec && spec.inserts === 'bound') {
+          const word = detail.views <= 4 ? 'folder' : 'bound booklet';
+          return `${held}, holding a ${word} at ${foldedStr} (${detail.views} views)`;
+        }
+
         const count = detail.insertCount || 1;
         const noun = count === 1 ? 'insert' : 'inserts';
-        const fmtWord = spec && spec.inserts === 'bound' ? ` ${detail.insertFormat}` : '';
+        const shapeWords = [];
+        if (detail.insertFolded) shapeWords.push('folded');
+        if (detail.insertStaggered) shapeWords.push('staggered');
+        const shapeStr = shapeWords.length ? ` ${shapeWords.join(', ')}` : '';
         const sidesStr = spec && spec.sides === 'either' ? `, ${detail.sides}-sided` : '';
-        return `${illus ? illus.article : 'is held by a holder'}, holding ${count} ${foldedStr}${fmtWord} ${noun}${sidesStr}`;
+        return `${held}, holding ${count}${shapeStr} ${noun} at ${foldedStr}${sidesStr}`;
       }
 
       const flat = computeFlatSize();
@@ -2131,6 +2275,7 @@
       gate.selectedFormat = null;
       renderGate();
       renderFormatDetail();
+      syncNewMenuVisibility();
     });
 
     /* ==========================================================================
@@ -2187,7 +2332,8 @@
 
       // Holder-only fields, driven by the active holder's HOLDER_SPECS entry.
       insertCount: 1,
-      insertFormat: 'folder',   // holder with inserts:'bound' only
+      insertFolded: false,      // flat holders — insert is folded
+      insertStaggered: false,   // flat holders — inserts are staggered
       tabHeight: '',            // holder with a measure only
       photoAttached: false,     // holder with photo only
 
@@ -2213,7 +2359,8 @@
       detail.saved = false;
 
       detail.insertCount = 1;
-      detail.insertFormat = 'folder';
+      detail.insertFolded = false;
+      detail.insertStaggered = false;
       detail.tabHeight = '';
       detail.photoAttached = false;
 
@@ -2400,13 +2547,18 @@
     function buildOrientationToggle() {
       const wrap = document.createElement('div');
       wrap.className = 'seg-toggle';
+      wrap.setAttribute('role', 'group');
       [
-        { val: 'landscape', icon: 'fa-image-landscape' },
-        { val: 'portrait', icon: 'fa-image-portrait' },
+        { val: 'landscape', icon: 'fa-image-landscape', label: 'Landscape' },
+        { val: 'portrait', icon: 'fa-image-portrait', label: 'Portrait' },
       ].forEach(opt => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = detail.orientation === opt.val ? 'active' : '';
+        // Icon-only, so the state has to be exposed to assistive tech too —
+        // the pill styling is the only visual cue.
+        btn.setAttribute('aria-label', opt.label);
+        btn.setAttribute('aria-pressed', String(detail.orientation === opt.val));
         btn.innerHTML = `<i class="fa-regular ${opt.icon}"></i>`;
         btn.addEventListener('click', () => setOrientation(opt.val));
         wrap.appendChild(btn);
@@ -2416,7 +2568,8 @@
 
     function buildSidesToggle() {
       const wrap = document.createElement('div');
-      wrap.className = 'seg-toggle';
+      wrap.className = 'seg-toggle seg-sides';
+      wrap.setAttribute('role', 'group');
       [
         { val: '1', file: '1sidedicon.svg', label: '1-sided' },
         { val: '2', file: '2sided.svg', label: '2-sided' },
@@ -2424,6 +2577,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = detail.sides === opt.val ? 'active' : '';
+        btn.setAttribute('aria-pressed', String(detail.sides === opt.val));
         btn.innerHTML = `<img src="icons/${opt.file}" alt="">${opt.label}`;
         btn.addEventListener('click', () => {
           detail.sides = opt.val;
@@ -2575,24 +2729,19 @@
       return note;
     }
 
-    // Which bound format the insert is — menu cord only. Picking one seeds a
-    // sensible view count, since a folder is always 4 and a booklet is more.
-    function buildInsertFormatField() {
-      const row = document.createElement('div');
-      row.className = 'qgroup-row';
-      CORD_INSERT_FORMATS.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'size-chip' + (detail.insertFormat === opt.key ? ' active' : '');
-        btn.textContent = opt.label;
-        btn.addEventListener('click', () => {
-          detail.insertFormat = opt.key;
-          detail.views = opt.views;
-          renderFormatQuestions();
-        });
-        row.appendChild(btn);
-      });
-      return row;
+    // Small inline checkbox — used for the folded/staggered flags that sit
+    // beside the insert count.
+    function buildInlineCheck(labelText, checked, onChange) {
+      const wrap = document.createElement('label');
+      wrap.className = 'inline-check' + (checked ? ' active' : '');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = checked;
+      box.addEventListener('change', () => onChange(box.checked));
+      const span = document.createElement('span');
+      span.textContent = labelText;
+      wrap.append(box, span);
+      return wrap;
     }
 
     function buildInsertCountField(spec) {
@@ -2623,6 +2772,20 @@
         renderFormatQuestions();
       });
       row.appendChild(input);
+
+      // Folded / staggered are the two things that make an insert stop being
+      // a plain flat sheet — either one means we need to see a photo before
+      // we can promise it fits, so they sit right next to the count rather
+      // than as a separate question further down.
+      row.appendChild(buildInlineCheck('Folded', detail.insertFolded, v => {
+        detail.insertFolded = v;
+        renderFormatQuestions();
+      }));
+      row.appendChild(buildInlineCheck('Staggered', detail.insertStaggered, v => {
+        detail.insertStaggered = v;
+        renderFormatQuestions();
+      }));
+
       field.appendChild(row);
 
       // The pages equivalence only holds where each insert shows one face —
@@ -2682,12 +2845,12 @@
       const field = document.createElement('div');
       field.className = 'field';
       const label = document.createElement('label');
-      label.textContent = 'Photo of your holder';
+      label.textContent = 'Drop us an image of your current menu';
       field.appendChild(label);
 
       const drop = document.createElement('div');
       drop.className = 'file-drop' + (detail.photoAttached ? ' attached' : '');
-      drop.innerHTML = '<i class="fa-solid fa-camera"></i>Upload a photo of your holder';
+      drop.innerHTML = '<i class="fa-solid fa-camera"></i>Upload a photo of your current menu';
       // Prototype stand-in for a real uploader — same as the other file-drops
       // in this form; records that a photo is coming.
       drop.addEventListener('click', () => {
@@ -2704,15 +2867,15 @@
       return field;
     }
 
+    function insertShapeFlagged() {
+      return detail.insertFolded || detail.insertStaggered;
+    }
+
     function renderHolderQuestions() {
       const spec = holderSpec(detail.formatKey);
       if (!spec) return;
 
       if (spec.note) formatQuestionsEl.appendChild(buildHolderNote(spec.note));
-
-      if (spec.inserts === 'bound') {
-        formatQuestionsEl.appendChild(qgroup('Insert format', buildInsertFormatField()));
-      }
 
       // The qgroup heading below already says "Insert size", so the field
       // label just carries the folded/flat distinction.
@@ -2722,11 +2885,15 @@
         buildDimsField(sizeLabel, buildOrientationToggle()),
         buildSuggestionsRow(suggestionKey)));
 
+      // A bound insert is asked about exactly like a free-standing folder or
+      // booklet: folded size + views. Folder vs. booklet (and sheet count)
+      // both fall out of the view count, so neither gets its own question —
+      // and there's no insert count, since the cord binds one book.
       if (spec.inserts === 'bound') {
         formatQuestionsEl.appendChild(qgroup(null, buildViewsField()));
+      } else {
+        formatQuestionsEl.appendChild(qgroup(null, buildInsertCountField(spec)));
       }
-
-      formatQuestionsEl.appendChild(qgroup(null, buildInsertCountField(spec)));
 
       if (spec.sides === 'either') {
         formatQuestionsEl.appendChild(qgroup('Printed sides', buildSidesToggle()));
@@ -2736,8 +2903,14 @@
         formatQuestionsEl.appendChild(qgroup(null, buildHolderMeasureField(spec.measure)));
       }
 
+      // Hardware that can't be described in numbers still asks for its photo
+      // up front (corners); everything else only asks once the insert has
+      // been flagged as folded or staggered.
       if (spec.photo) {
         formatQuestionsEl.appendChild(qgroup(null, buildHolderPhotoField(spec.photo)));
+      } else if (spec.inserts !== 'bound' && insertShapeFlagged()) {
+        formatQuestionsEl.appendChild(qgroup(null,
+          buildHolderPhotoField('This will help us understand the structure you are looking for!')));
       }
     }
 
@@ -2900,6 +3073,16 @@
     function renderHolderPreview(shapeContentEl) {
       const spec = holderSpec(detail.formatKey);
       foldToggleEl.style.display = 'none';
+
+      // A bound insert is a folder or a booklet, so it previews exactly like
+      // the free-standing version does — step through cover, spreads, back.
+      if (spec && spec.inserts === 'bound') {
+        shapeContentEl.hidden = true;
+        pageStepperEl.hidden = false;
+        renderPageStepper();
+        return;
+      }
+
       pageStepperEl.hidden = true;
       shapeContentEl.hidden = false;
 
@@ -2913,14 +3096,16 @@
       const count = detail.insertCount || 1;
       const illus = illustrationFor(detail.formatKey);
       const parts = [`${illus ? illus.label.toLowerCase() : 'holder'} — ${count} ${count === 1 ? 'insert' : 'inserts'}`];
-      if (spec && spec.inserts === 'bound') parts.push(`${detail.views} views`);
+      if (detail.insertFolded) parts.push('folded');
+      if (detail.insertStaggered) parts.push('staggered');
       if (spec && spec.sides === 'either') parts.push(`${detail.sides}-sided`);
       if (spec && spec.measure && detail[spec.measure.key]) {
         parts.push(`${fmtNum(Number(detail[spec.measure.key]))}" tabs`);
       }
 
-      // A bound insert folds down the middle; a flat one doesn't fold at all.
-      const foldLines = spec && spec.inserts === 'bound' ? [{ frac: 0.5, color: 'black' }] : [];
+      // Flat inserts don't fold — the folded case is flagged in the label
+      // above and confirmed from the photo, not drawn.
+      const foldLines = [];
 
       shapeContentEl.innerHTML = `
         <div class="shape-preview-label">${parts.join(' — ')}</div>
@@ -2983,46 +3168,90 @@
     });
 
     /* ==========================================================================
-       New Menu — format explorer. The first question is always "keep my
-       current format" vs. "explore new format and size options"; picking
-       "explore" reveals a vertical tab rail (one per format) that swaps the
-       sizer fields below it, plus an "Add as Option" button that queues a
-       specific size. Queued options are browsed with the preview arrows to
-       the right of the sizer. Reuses SUGGESTIONS/buildShapeSvg/fmtNum from
-       the format gate above rather than duplicating them.
+       New Menu — format interest. Two questions, and only for a self-contained
+       menu: which formats we should look at, and any sizes they already have
+       in mind. Deliberately NOT a second configurator — section 2 already
+       collected a real spec, so a second sizer here reads as "re-enter your
+       menu" rather than "tell us what you're curious about".
        ========================================================================== */
     const EXPLORE_FORMATS = [
-      { key: 'booklet', label: 'Multi-Page Booklet', group: 'bookletFolder' },
-      { key: 'gatefold', label: 'Gatefold', group: 'foldedPanel' },
-      { key: 'trifold', label: 'Trifold', group: 'foldedPanel' },
-      { key: 'card', label: 'Card', group: 'card' },
+      { key: 'card', label: 'Card' },
+      { key: 'trifold', label: 'Trifold' },
+      { key: 'gatefold', label: 'Gatefold' },
+      { key: 'folder', label: 'Folder' },
+      { key: 'booklet', label: 'Multi-Page Booklet' },
+      { key: 'open', label: 'Not sure — recommend something' },
     ];
 
     const explore = {
-      formatChoice: null,        // 'keep' | 'explore' | null — always starts unanswered
-      collapsed: false,          // whether the explorer body is collapsed via the chevron
-      activeFormat: 'booklet',   // which EXPLORE_FORMATS tab the sizer is currently configuring
-      width: null,
-      height: null,
-      orientation: 'portrait',
-      views: 8,
-      notSure: false,
+      formatChoice: null,   // 'keep' | 'explore' | null — always starts unanswered
+      collapsed: false,     // whether the explorer body is collapsed via the chevron
+      formats: new Set(),   // checked EXPLORE_FORMATS keys
       notes: '',
-      options: [],               // queued option objects — see the Add handler
-      previewIndex: 0,
     };
 
-    // The keep/explore prompt itself is always visible — only the format
-    // tabs/sizer/preview below it are conditional, and only ever show once
-    // "Explore other options" has actually been picked. The collapse chevron
-    // is likewise only relevant once that body exists.
+    // A holder fixes the format — whatever it takes, it takes — so the
+    // keep/explore question only applies to a self-contained menu. Returns
+    // null while section 2 is still unanswered, since "no" and "not yet" want
+    // different copy.
+    function currentMenuFamily() {
+      return gate.choice;   // 'standalone' | 'holder' | null
+    }
+
+    const exploreFormatChecksEl = document.getElementById('exploreFormatChecks');
+    const newMenuFormatChoiceEl = document.getElementById('newMenuFormatChoice');
+
+    // Reuses the .trait-item chip language from the "Your menu…" list, so a
+    // multi-select here reads the same way it does up there.
+    function renderExploreFormatChecks() {
+      exploreFormatChecksEl.innerHTML = '';
+      EXPLORE_FORMATS.forEach(({ key, label }) => {
+        const isActive = explore.formats.has(key);
+
+        const item = document.createElement('label');
+        item.className = 'trait-item' + (isActive ? ' active' : '');
+
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = isActive;
+        box.addEventListener('change', () => {
+          if (explore.formats.has(key)) explore.formats.delete(key);
+          else explore.formats.add(key);
+          renderExploreFormatChecks();
+        });
+        item.appendChild(box);
+
+        const span = document.createElement('span');
+        span.textContent = label;
+        item.appendChild(span);
+
+        exploreFormatChecksEl.appendChild(item);
+      });
+    }
+
     function syncNewMenuVisibility() {
+      const family = currentMenuFamily();
+      const selfContained = family === 'standalone';
+
+      // An answer to a question we've stopped asking shouldn't survive into
+      // the brief, so switching section 2 to a holder clears it.
+      if (!selfContained && explore.formatChoice) explore.formatChoice = null;
+
+      // Only a self-contained menu gets asked. A holder — or an unanswered
+      // section 2 — shows nothing here at all.
+      newMenuFormatChoiceEl.hidden = !selfContained;
+
       document.querySelectorAll('#newMenuFormatChoice [data-choice]').forEach(b => {
         b.classList.toggle('active', b.dataset.choice === explore.formatChoice);
       });
-      const isExploring = explore.formatChoice === 'explore';
+
+      const isExploring = selfContained && explore.formatChoice === 'explore';
       document.getElementById('exploreFormats').hidden = !isExploring;
       document.getElementById('exploreCollapseBtn').hidden = !isExploring;
+
+      // With the format half of the section empty, the design half's divider
+      // has nothing to divide from.
+      document.getElementById('designSubsection').classList.toggle('no-rule', !selfContained);
     }
 
     document.getElementById('exploreCollapseBtn').addEventListener('click', () => {
@@ -3038,323 +3267,8 @@
       });
     });
 
-    function exploreGroupFor(formatKey) {
-      const fmt = EXPLORE_FORMATS.find(f => f.key === formatKey);
-      return fmt ? fmt.group : null;
-    }
-
-    // Trifold and gatefold share the foldedPanel group but get different
-    // suggestion sets — mirrors SUGGESTIONS' 'brochure' vs. 'gatefold' split
-    // used by the current-menu format questions above.
-    function exploreSuggestionKey(formatKey) {
-      if (formatKey === 'card') return 'card';
-      if (formatKey === 'gatefold') return 'gatefold';
-      if (formatKey === 'trifold') return 'brochure';
-      return 'bookletFolder';
-    }
-
-    function setExploreActiveFormat(key) {
-      explore.activeFormat = key;
-      explore.width = null;
-      explore.height = null;
-      explore.orientation = 'portrait';
-      explore.views = 8;
-      explore.notSure = false;
-      explore.notes = '';
-    }
-
-    function applyExploreDims(w, h) {
-      if (explore.orientation === 'landscape') {
-        explore.width = Math.max(w, h);
-        explore.height = Math.min(w, h);
-      } else {
-        explore.width = Math.min(w, h);
-        explore.height = Math.max(w, h);
-      }
-    }
-
-    function isExploreSuggestionActive(s) {
-      if (explore.width == null || explore.height == null) return false;
-      const a = [explore.width, explore.height].sort((x, y) => x - y);
-      const b = [s.w, s.h].sort((x, y) => x - y);
-      return a[0] === b[0] && a[1] === b[1];
-    }
-
-    // Tabs are a single-select switch across all four formats — whichever
-    // is active decides what shows in the qcol below (dims, suggestions,
-    // and the views field for booklet). Switching tabs resets the sizer so
-    // a stale width/height/views from one format doesn't leak into another.
-    function renderExploreFormatTabs() {
-      const wrap = document.getElementById('exploreFormatTabs');
-      wrap.innerHTML = '';
-      EXPLORE_FORMATS.forEach(f => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'explore-tab' + (explore.activeFormat === f.key ? ' active' : '');
-        btn.textContent = f.label;
-        btn.addEventListener('click', () => {
-          if (explore.activeFormat === f.key) return;
-          setExploreActiveFormat(f.key);
-          renderExploreConfigurator();
-        });
-        wrap.appendChild(btn);
-      });
-    }
-
-    // Typing in the dims inputs only updates the suggestion highlighting +
-    // preview (not a full rebuild) so focus/cursor position isn't lost
-    // mid-keystroke — same discipline as buildDimsField above.
-    function buildExploreDimsField() {
-      const field = document.createElement('div');
-      field.className = 'field';
-      const label = document.createElement('label');
-      label.textContent = 'Folded W" × H"';
-      field.appendChild(label);
-
-      const row = document.createElement('div');
-      row.className = 'dim-inputs';
-      const wInput = document.createElement('input');
-      wInput.type = 'number'; wInput.step = '0.125'; wInput.placeholder = 'W';
-      wInput.value = explore.width ?? '';
-      wInput.disabled = explore.notSure;
-      const x = document.createElement('span');
-      x.textContent = '×';
-      const hInput = document.createElement('input');
-      hInput.type = 'number'; hInput.step = '0.125'; hInput.placeholder = 'H';
-      hInput.value = explore.height ?? '';
-      hInput.disabled = explore.notSure;
-      const unit = document.createElement('span');
-      unit.textContent = 'in';
-
-      wInput.addEventListener('input', () => {
-        explore.width = wInput.value === '' ? null : Number(wInput.value);
-        syncExploreSuggestionHighlight();
-        renderExplorePreview();
-      });
-      hInput.addEventListener('input', () => {
-        explore.height = hInput.value === '' ? null : Number(hInput.value);
-        syncExploreSuggestionHighlight();
-        renderExplorePreview();
-      });
-
-      row.append(wInput, x, hInput, unit);
-      row.appendChild(buildExploreOrientationToggle());
-      field.appendChild(row);
-      return field;
-    }
-
-    function buildExploreOrientationToggle() {
-      const wrap = document.createElement('div');
-      wrap.className = 'seg-toggle';
-      [
-        { val: 'landscape', icon: 'fa-image-landscape' },
-        { val: 'portrait', icon: 'fa-image-portrait' },
-      ].forEach(opt => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = explore.orientation === opt.val ? 'active' : '';
-        btn.innerHTML = `<i class="fa-regular ${opt.icon}"></i>`;
-        btn.addEventListener('click', () => {
-          if (explore.orientation === opt.val) return;
-          explore.orientation = opt.val;
-          if (explore.width != null && explore.height != null) {
-            const tmp = explore.width;
-            explore.width = explore.height;
-            explore.height = tmp;
-          }
-          renderExploreConfigurator();
-        });
-        wrap.appendChild(btn);
-      });
-      return wrap;
-    }
-
-    function syncExploreSuggestionHighlight() {
-      document.querySelectorAll('#exploreFields .suggestion-chip[data-w]').forEach(chip => {
-        const s = { w: Number(chip.dataset.w), h: Number(chip.dataset.h) };
-        chip.classList.toggle('active', isExploreSuggestionActive(s));
-      });
-    }
-
-    function buildExploreSuggestionsRow(formatKey) {
-      const row = document.createElement('div');
-      row.className = 'suggestion-row';
-      const key = exploreSuggestionKey(formatKey);
-      SUGGESTIONS[key].forEach(s => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.dataset.w = s.w;
-        chip.dataset.h = s.h;
-        chip.className = 'suggestion-chip' + (isExploreSuggestionActive(s) ? ' active' : '');
-        const first = explore.orientation === 'landscape' ? Math.max(s.w, s.h) : Math.min(s.w, s.h);
-        const second = explore.orientation === 'landscape' ? Math.min(s.w, s.h) : Math.max(s.w, s.h);
-        const prefix = s.label ? `${s.label} — ` : '';
-        chip.textContent = `${prefix}${fmtNum(first)}x${fmtNum(second)}`;
-        chip.addEventListener('click', () => {
-          explore.notSure = false;
-          applyExploreDims(s.w, s.h);
-          renderExploreConfigurator();
-        });
-        row.appendChild(chip);
-      });
-
-      const notSureBtn = document.createElement('button');
-      notSureBtn.type = 'button';
-      notSureBtn.className = 'suggestion-chip' + (explore.notSure ? ' active' : '');
-      notSureBtn.textContent = 'Not Sure';
-      notSureBtn.addEventListener('click', () => {
-        explore.notSure = !explore.notSure;
-        if (explore.notSure) {
-          explore.width = null;
-          explore.height = null;
-        }
-        renderExploreConfigurator();
-      });
-      row.appendChild(notSureBtn);
-
-      return row;
-    }
-
-    function buildExploreViewsField() {
-      const field = document.createElement('div');
-      field.className = 'field';
-      const label = document.createElement('label');
-      label.textContent = 'Number of views (pages)';
-      field.appendChild(label);
-
-      const row = document.createElement('div');
-      row.className = 'dim-inputs';
-      const input = document.createElement('input');
-      input.type = 'number'; input.step = '4'; input.min = '4';
-      input.value = explore.views;
-      // Free-typing doesn't snap to a multiple of 4 — snapping happens on
-      // blur/change instead, same as buildViewsField above.
-      input.addEventListener('input', () => {
-        const n = Number(input.value);
-        if (n) explore.views = n;
-      });
-      input.addEventListener('change', () => {
-        let n = Math.round((Number(input.value) || 4) / 4) * 4;
-        if (n < 4) n = 4;
-        explore.views = n;
-        renderExploreConfigurator();
-      });
-      row.appendChild(input);
-      field.appendChild(row);
-
-      const hint = document.createElement('div');
-      hint.className = 'hint';
-      hint.textContent = 'Menus with more than 4 views require a bound booklet.';
-      field.appendChild(hint);
-
-      return field;
-    }
-
-    function buildExploreNotesField() {
-      const field = document.createElement('div');
-      field.className = 'field';
-      const label = document.createElement('label');
-      label.textContent = 'Notes';
-      const ta = document.createElement('textarea');
-      ta.placeholder = 'e.g. this format may better fit the content';
-      ta.value = explore.notes;
-      ta.addEventListener('input', () => { explore.notes = ta.value; });
-      field.append(label, ta);
-      return field;
-    }
-
-    function renderExploreConfigurator() {
-      renderExploreFormatTabs();
-
-      const fieldsEl = document.getElementById('exploreFields');
-      fieldsEl.innerHTML = '';
-      fieldsEl.appendChild(qgroup(null, buildExploreDimsField(), buildExploreSuggestionsRow(explore.activeFormat)));
-      if (exploreGroupFor(explore.activeFormat) === 'bookletFolder') {
-        fieldsEl.appendChild(qgroup(null, buildExploreViewsField()));
-      }
-      fieldsEl.appendChild(qgroup(null, buildExploreNotesField()));
-
-      renderExplorePreview();
-    }
-
-    document.getElementById('exploreAddBtn').addEventListener('click', () => {
-      if (!explore.activeFormat) return;
-      if (!explore.notSure && (explore.width == null || explore.height == null)) return;
-
-      const fmt = EXPLORE_FORMATS.find(f => f.key === explore.activeFormat);
-      explore.options.push({
-        formatKey: explore.activeFormat,
-        label: fmt.label,
-        width: explore.notSure ? null : explore.width,
-        height: explore.notSure ? null : explore.height,
-        views: fmt.group === 'bookletFolder' ? explore.views : null,
-        notSure: explore.notSure,
-        notes: explore.notes.trim(),
-      });
-      explore.previewIndex = explore.options.length - 1;
-      renderExplorePreview();
-    });
-
-    function optionLabel(opt) {
-      const sizeStr = opt.notSure || opt.width == null ? 'size TBD' : `${fmtNum(opt.width)}x${fmtNum(opt.height)}`;
-      const viewsStr = opt.views ? `, ${opt.views} views` : '';
-      return `${sizeStr} ${opt.label.toLowerCase()}${viewsStr}`;
-    }
-
-    // foldedPanel formats get their folded-state fold lines drawn on the
-    // preview — mirrors currentFoldLines('folded') above, just without a
-    // flat/folded toggle since this preview only ever shows the folded size.
-    function exploreFoldLines(formatKey) {
-      if (formatKey === 'gatefold') {
-        return [{ frac: 0.035, color: 'orange' }, { frac: 0.5, color: 'black' }, { frac: 0.965, color: 'orange' }];
-      }
-      if (formatKey === 'trifold') {
-        return [{ frac: 0.05, color: 'orange' }];
-      }
-      return [];
-    }
-
-    function renderExplorePreview() {
-      const contentEl = document.getElementById('exploreShapeContent');
-      const prevBtn = document.getElementById('explorePrevBtn');
-      const nextBtn = document.getElementById('exploreNextBtn');
-
-      if (explore.options.length === 0) {
-        contentEl.innerHTML = '<div class="preview-empty">Enter a size to preview it here.</div>';
-        prevBtn.disabled = true;
-        nextBtn.disabled = true;
-        return;
-      }
-
-      if (explore.previewIndex < 0) explore.previewIndex = 0;
-      if (explore.previewIndex > explore.options.length - 1) explore.previewIndex = explore.options.length - 1;
-
-      const opt = explore.options[explore.previewIndex];
-      prevBtn.disabled = explore.previewIndex === 0;
-      nextBtn.disabled = explore.previewIndex === explore.options.length - 1;
-
-      if (opt.notSure || opt.width == null || opt.height == null) {
-        contentEl.innerHTML = `<div class="preview-empty">Size still TBD for this ${opt.label.toLowerCase()}.</div>`;
-        return;
-      }
-
-      const group = exploreGroupFor(opt.formatKey);
-      const labelParts = [opt.label];
-      if (group === 'bookletFolder' && opt.views) labelParts.push(`${opt.views} views`);
-
-      contentEl.innerHTML = `
-        <div class="shape-preview-label">${labelParts.join(' — ')}</div>
-        <div>${buildShapeSvg(opt.width, opt.height, exploreFoldLines(opt.formatKey))}</div>
-      `;
-    }
-
-    document.getElementById('explorePrevBtn').addEventListener('click', () => {
-      explore.previewIndex = Math.max(0, explore.previewIndex - 1);
-      renderExplorePreview();
-    });
-    document.getElementById('exploreNextBtn').addEventListener('click', () => {
-      explore.previewIndex = Math.min(explore.options.length - 1, explore.previewIndex + 1);
-      renderExplorePreview();
+    document.getElementById('exploreNotes').addEventListener('input', (e) => {
+      explore.notes = e.target.value;
     });
 
     /* ==========================================================================
@@ -3718,8 +3632,7 @@
     renderGate();
     renderFormatDetail();
     syncNewMenuVisibility();
-    renderExploreConfigurator();
-    renderExplorePreview();
+    renderExploreFormatChecks();
     renderTemplateRow();
     syncDesignPath();
     renderEmphasisQuestions();
