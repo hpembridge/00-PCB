@@ -115,7 +115,8 @@
     .field input[type="number"],
     .field input[type="date"],
     .field select,
-    .field textarea {
+    .field textarea,
+    .qgroup textarea {
       font-family: var(--font-family-primary);
       font-size: var(--fontsize-body-md);
       padding: 9px 12px;
@@ -136,7 +137,8 @@
 
     .field input:focus,
     .field select:focus,
-    .field textarea:focus {
+    .field textarea:focus,
+    .qgroup textarea:focus {
       outline: none;
       border-color: var(--border-focus);
     }
@@ -144,6 +146,13 @@
     .field textarea {
       resize: vertical;
       min-height: 72px;
+    }
+
+    /* Open-ended answers to a .qgroup question — taller than a .field
+       textarea because these invite a list of items, not a one-liner. */
+    .qgroup textarea {
+      resize: vertical;
+      min-height: 96px;
     }
 
     .hint {
@@ -445,24 +454,6 @@
 
     .format-detail[hidden] {
       display: none;
-    }
-
-    .holder-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 56px 20px;
-      text-align: center;
-      color: var(--text-tertiary);
-      font-size: var(--fontsize-body-sm);
-      background: var(--bg-muted);
-      border-radius: var(--border-radius-md);
-    }
-
-    .holder-placeholder i {
-      font-size: 20px;
-      margin-bottom: 6px;
     }
 
     /* Size & Shape — two column layout: format list | preview */
@@ -815,6 +806,201 @@
       gap: 16px;
     }
 
+    /* ------------------------------------------------------------------
+       Path cards — the "how much design direction do you already have?"
+       fork in section 4. Deliberately larger than .size-chip because this
+       is the single most consequential choice in the brief: it decides
+       whether we work from the client's direction or build one with them.
+       Same border/active language as .size-chip so the two still read as
+       one family.
+       ------------------------------------------------------------------ */
+    .path-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .path-card {
+      flex: 1 1 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      padding: 20px;
+      border-radius: var(--border-radius-md);
+      border: 1.5px solid var(--border-default);
+      background: var(--bg-surface);
+      cursor: pointer;
+      font-family: var(--font-family-primary);
+      transition: border-color .15s, background .15s;
+    }
+
+    .path-card:hover {
+      border-color: var(--interactive-default);
+    }
+
+    .path-card.active {
+      border-color: var(--interactive-default);
+      border-width: 2px;
+      background: var(--interactive-bg-subtle);
+      padding: 19px;
+    }
+
+    .path-card-title {
+      font-size: var(--fontsize-body-md);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+    }
+
+    .path-card.active .path-card-title {
+      color: var(--interactive-default);
+    }
+
+    .path-card-desc {
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-light);
+      color: var(--text-secondary);
+    }
+
+    /* Panels revealed by the path cards above. */
+    .path-panel {
+      margin-top: 28px;
+    }
+
+    .path-panel[hidden] {
+      display: none;
+    }
+
+    /* First field row inside a path panel sits right under the panel's own
+       label, so it needs less air than the default .field-row rhythm. */
+    .path-panel .qgroup-label + .field-row {
+      margin-top: 12px;
+    }
+
+    /* Asset uploads trail the template row in path B. */
+    .path-panel .template-row-wrap + .field-row,
+    .path-panel #exploreAssetRow {
+      margin-top: 24px;
+    }
+
+    .path-panel .btn-ghost {
+      margin-top: 4px;
+      margin-left: -12px;
+    }
+
+    /* Supporting copy for a sub-panel — same voice as .section-sub, but flush
+       left because there's no section number to align past. */
+    .panel-sub {
+      font-size: var(--fontsize-body-sm);
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+    }
+
+    /* A field row that follows the format detail / a preceding block rather
+       than opening a section. */
+    .field-row-spaced {
+      margin-top: 28px;
+    }
+
+    /* ------------------------------------------------------------------
+       Emphasis section — each core question ("which items would you like to
+       emphasize / de-emphasize") offers a set of category checkboxes, and
+       checking one reveals a textarea for naming the actual items. The
+       textareas stay in the DOM once rendered and are only toggled hidden,
+       so unchecking a category never destroys what the client typed.
+       ------------------------------------------------------------------ */
+
+    /* "Things to consider" disclosure — the prompts that get people thinking
+       before they answer. Hidden by default so the form still reads short. */
+    .consider-toggle {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      padding: 4px 0;
+      font-family: var(--font-family-primary);
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--interactive-default);
+      cursor: pointer;
+    }
+
+    .consider-toggle:hover {
+      opacity: .8;
+    }
+
+    .consider-toggle i {
+      display: inline-block;
+      font-size: 11px;
+      transition: transform .15s;
+    }
+
+    .consider-toggle[aria-expanded="true"] i {
+      transform: rotate(180deg);
+    }
+
+    .consider-panel {
+      background: var(--bg-muted);
+      border-radius: var(--border-radius-md);
+      padding: 16px 20px;
+    }
+
+    .consider-panel[hidden] {
+      display: none;
+    }
+
+    .consider-panel ul {
+      list-style: none;
+      /* Bullets are drawn by ::before below, so the UA's list padding would
+         just push every prompt off the panel's left edge. */
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .consider-panel li {
+      position: relative;
+      padding-left: 16px;
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-light);
+      color: var(--text-secondary);
+    }
+
+    /* Gold bullet, matching the reference sheet these prompts came from. */
+    .consider-panel li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: .5em;
+      width: 5px;
+      height: 5px;
+      border-radius: var(--border-radius-full);
+      background: var(--accent-default);
+    }
+
+    /* Divider between the two halves of a section that carries two distinct
+       questions (format, then design). Cheaper than splitting them into
+       separate .section cards, which would overstate how unrelated they are. */
+    .subsection {
+      margin-top: 36px;
+      margin-bottom: 16px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Emphasis questions need far more air between them than the 8px .qgroup
+       gap, since each one ends in a textarea the next label would otherwise
+       butt right up against. */
+    .qstack {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
     /* Choice row — keep/explore buttons on the left, collapse chevron
        (only relevant once "explore" is picked) pinned to the right. */
     .choice-row {
@@ -873,6 +1059,16 @@
       flex-direction: column;
     }
 
+    /* The explorer's fields are qgroups nested inside #exploreFields rather
+       than direct .qcol children, so they don't inherit .qcol's gap — without
+       this, a field's hint text butts straight into the next field's label.
+       Matters much more now that a holder can stack six fields. */
+    #exploreFields {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
     .explore-tab {
       border: none;
       background: transparent;
@@ -893,6 +1089,35 @@
     .explore-tab.active {
       color: var(--text-interactive);
       font-weight: var(--font-weight-semibold);
+    }
+
+    /* Constraint note above a holder's fields — e.g. that a menu cord can
+       only take a bound insert. Informational, so it borrows the muted
+       surface rather than a status colour. */
+    .explore-insert-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--border-radius-md);
+      background: var(--bg-muted);
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-light);
+      color: var(--text-secondary);
+    }
+
+    .explore-insert-note i {
+      margin-top: 2px;
+      color: var(--accent-default);
+    }
+
+    /* Prototype stand-in for a real upload — clicking the drop zone toggles
+       this so the queued option can record that a photo is coming. */
+    .file-drop.attached {
+      border-style: solid;
+      border-color: var(--interactive-default);
+      background: var(--interactive-bg-subtle);
+      color: var(--interactive-default);
     }
 
     .btn-add-option {
@@ -1169,11 +1394,25 @@
 <body>
 
   <div class="page">
+    <!-- ======================================================================
+         The brief is organized as four escalating questions, one section
+         family each:
+
+           format  (2-3) — what is the menu, physically?
+           design  (4)   — what should it look like?
+           content (5)   — what words go on it?
+           strategy(6)   — what should it accomplish?
+
+         Format is settled before design so the design fork never has to
+         re-ask about size, and strategy sits last because it's the only
+         part that needs the item list from content to be useful.
+         ====================================================================== -->
+
     <!-- 1. You -->
     <div class="section">
-      <div class="section-title"><span class="section-num">1</span>Your Project</div>
+      <div class="section-title"><span class="section-num">1</span>Your Information</div>
       <div class="field-row">
-        <div class="row-group" style="flex: 3">
+        <div class="row-group">
           <div class="field">
             <label>Your name</label>
             <input type="text" placeholder="Jamie Rivera" />
@@ -1181,16 +1420,6 @@
           <div class="field">
             <label>Your email</label>
             <input type="email" placeholder="jamie@restaurant.com" />
-          </div>
-        </div>
-        <div class="row-group" style="flex: 2">
-          <div class="field">
-            <label>Quantity</label>
-            <input type="number" placeholder="e.g. 150" />
-          </div>
-          <div class="field">
-            <label>Deadline (if applicable)</label>
-            <input type="date" />
           </div>
         </div>
       </div>
@@ -1204,10 +1433,13 @@
 
     </div>
 
-    <!-- 2. Size & Shape -->
+    <!-- 2. Your current menu — physical format only. Everything about how
+         the new menu should *look* is deferred to section 4. -->
     <div class="section">
       <div class="section-title"><span class="section-num">2</span>Your Current Menu</div>
-            <div class="trait-list" id="traitChips"></div>
+      <div class="section-sub">Tell us about the menu you have today.</div>
+      <div class="trait-lead">Your menu&hellip;</div>
+      <div class="trait-list" id="traitChips"></div>
       <div class="gate-wrap" id="gateWrap"></div>
 
       <div class="gate-chosen" id="gateChosen" hidden>
@@ -1223,7 +1455,7 @@
       </div>
 
       <div class="format-detail" id="formatDetail" hidden>
-        <div class="size-shape-layout" id="standaloneDetail" hidden>
+        <div class="size-shape-layout" id="formatDetailPanel" hidden>
           <div class="qcol" id="formatQuestions"></div>
 
           <div class="preview-col">
@@ -1251,25 +1483,31 @@
           </div>
         </div>
 
-        <div id="holderDetail" hidden>
-          <div class="holder-placeholder">
-            <i class="fa-solid fa-layer-group"></i>
-            <div id="holderPlaceholderTitle"><strong>Menu holder visualizer coming soon.</strong></div>
-            <div>We'll follow up about which holder style and insert size fits your menu.</div>
-          </div>
+      </div>
+
+      <div class="field-row field-row-spaced">
+        <div class="field">
+          <label>How many of this menu do you have printed today?</label>
+          <input type="number" placeholder="e.g. 150" />
+          <span class="hint">A rough number is fine — it helps us gauge your reprint cycle.</span>
         </div>
       </div>
     </div>
 
-    <!-- 3. Design / Brand (stub) -->
+    <!-- 3. Your new menu — format, then design, in that order. Format comes
+         first so the design fork never has to re-ask about size, and both
+         halves live in one section because the client experiences them as a
+         single decision: "what am I getting?" The .subsection rule draws the
+         line between them. -->
     <div class="section">
       <div class="section-title"><span class="section-num">3</span>Your New Menu</div>
 
       <div class="qgroup" id="newMenuFormatChoice">
+        <div class="qgroup-label">Would you like to keep your current format?</div>
         <div class="choice-row">
           <div class="qgroup-row">
-            <button type="button" class="size-chip" data-choice="keep">I would like to keep my current format</button>
-            <button type="button" class="size-chip" data-choice="explore">I would like to explore new format and size options</button>
+            <button type="button" class="size-chip" data-choice="keep">Keep my current format</button>
+            <button type="button" class="size-chip" data-choice="explore">Explore other options</button>
           </div>
           <button type="button" class="explore-collapse-btn" id="exploreCollapseBtn" aria-label="Collapse format explorer" hidden>
             <i class="fa-solid fa-chevron-down"></i>
@@ -1302,34 +1540,162 @@
         </div>
       </div>
 
-      <!-- Template inspiration — side-scrolling thumbnail row; clicking a
-           tile opens #templateLightbox with the full-size file. -->
-      <div class="qgroup" id="templateInspiration">
-        <div class="qgroup-label">Browse our menu templates — open any one to tell us what you like about it.</div>
-        <div class="template-row-wrap">
-          <button type="button" class="template-row-arrow template-row-arrow-prev" id="templateRowPrev" aria-label="Scroll left">
-            <i class="fa-solid fa-chevron-left"></i>
-          </button>
-          <div class="template-row" id="templateRow"></div>
-          <button type="button" class="template-row-arrow template-row-arrow-next" id="templateRowNext" aria-label="Scroll right">
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
+      <!-- Design direction. The fork is about how much direction the client
+           already has — NOT about which assets they happen to own. A client can
+           have a full brand guide and still want help with menu layout, so path
+           A can open the style browser too (see #designBrowseToo). -->
+      <div class="subsection">
+        <div class="qgroup-label">How would you like us to approach the design?</div>
+      </div>
+
+      <div class="path-row" id="designPathChoice">
+        <button type="button" class="path-card" data-design-path="existing">
+          <span class="path-card-title">I know what I want</span>
+          <span class="path-card-desc">Use my existing brand and design direction.</span>
+        </button>
+        <button type="button" class="path-card" data-design-path="explore">
+          <span class="path-card-title">Help me figure it out</span>
+          <span class="path-card-desc">Show me styles and layouts to help shape the design.</span>
+        </button>
+      </div>
+
+      <!-- Path A — work from what they already have. -->
+      <div class="path-panel" id="designPathExisting" hidden>
+        <div class="qgroup-label">Tell us about your design</div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Logo</label>
+            <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload your logo</div>
+            <span class="hint">Vector preferred — .ai, .eps, or .pdf</span>
+          </div>
+          <div class="field">
+            <label>Brand &amp; design references</label>
+            <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload brand guide, your current
+              menu, or other references</div>
+            <span class="hint">A brand guide is great if you have one, but screenshots, past menus, and style boards
+              all work.</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="designDirectionNotes">How should the new menu relate to what you have?</label>
+            <textarea id="designDirectionNotes"
+              placeholder="e.g. Match our current menu closely, but modernize the type."></textarea>
+          </div>
+        </div>
+
+        <!-- Escape hatch for the "I have a brand guide AND want layout help"
+             client — reveals the same browser path B uses. -->
+        <button type="button" class="btn-ghost" id="designBrowseToo">
+          <i class="fa-regular fa-images"></i>Show me some styles anyway
+        </button>
+      </div>
+
+      <!-- Path B — build a direction together. Deliberately framed as
+           inspiration, not "pick a template you'll receive". -->
+      <div class="path-panel" id="designPathExplore" hidden>
+        <div class="qgroup-label">Find a look you like</div>
+        <div class="panel-sub">Browse our menu designs and select any that
+          appeal to you. We'll use your selections to guide the design of your new menu.</div>
+
+        <!-- Template inspiration — side-scrolling thumbnail row; clicking a
+             tile opens #templateLightbox with the full-size file. -->
+        <div class="qgroup" id="templateInspiration">
+          <div class="template-row-wrap">
+            <button type="button" class="template-row-arrow template-row-arrow-prev" id="templateRowPrev" aria-label="Scroll left">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="template-row" id="templateRow"></div>
+            <button type="button" class="template-row-arrow template-row-arrow-next" id="templateRowNext" aria-label="Scroll right">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Shown only when path B is the primary choice — a client who came
+             here from path A has already uploaded their logo above. -->
+        <div class="field-row" id="exploreAssetRow">
+          <div class="field">
+            <label>Logo</label>
+            <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload your logo</div>
+            <span class="hint">Vector preferred — .ai, .eps, or .pdf</span>
+          </div>
+          <div class="field">
+            <label>Brand &amp; design references <span class="hint">(optional)</span></label>
+            <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload anything that shows your
+              look</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Content — the words, kept separate from the design assets above so
+         "menu revisions" never gets filed as a design reference. -->
+    <div class="section">
+      <div class="section-title"><span class="section-num">4</span>Your Menu Content</div>
+      <div class="section-sub">What are we working with?</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Current menu</label>
+          <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload your current menu</div>
+          <span class="hint">A PDF, Word file, or photo all work.</span>
+        </div>
+        <div class="field">
+          <label>New or updated content</label>
+          <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload new content or marked-up
+            revisions</div>
         </div>
       </div>
 
       <div class="field-row">
         <div class="field">
-          <label>Logo</label>
-          <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload logo (vector preferred — .ai,
-            .eps, .pdf)</div>
+          <label for="contentNotes">Anything we should know about the content?</label>
+          <textarea id="contentNotes"
+            placeholder="e.g. Prices are still being finalized — we'll send updates next week."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Strategy. Client-facing framing only — internally this is the menu
+         engineering input that drives placement and hierarchy, but none of
+         that vocabulary belongs on the page.
+
+         Three open questions, all the same shape and all rendered from
+         EMPHASIS_QUESTIONS: a prompt, a "things to consider" disclosure
+         holding the questions we want people thinking about, and one
+         textarea. The markup below is just a mount point — see the JS. -->
+    <div class="section">
+      <div class="section-title"><span class="section-num">5</span>What Should Your Menu Emphasize?</div>
+      <div class="section-sub">Tell us which items you'd like to draw attention to — and which you'd rather not. We'll
+        use this to guide placement, hierarchy, and visual emphasis.</div>
+
+      <div class="qstack" id="emphasisQuestions"></div>
+    </div>
+
+    <!-- 6. Final details -->
+    <div class="section">
+      <div class="section-title"><span class="section-num">6</span>Final Details</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Quantity</label>
+          <input type="number" placeholder="e.g. 150" />
+          <span class="hint">How many of the new menu you'd like printed.</span>
         </div>
         <div class="field">
-          <label>Menu content / revisions</label>
-          <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload menu content or revisions</div>
+          <label>Deadline (if applicable)</label>
+          <input type="date" />
         </div>
+      </div>
+
+      <div class="field-row">
         <div class="field">
-          <label>Brand guide</label>
-          <div class="file-drop"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload brand guide (optional)</div>
+          <label for="finalNotes">Anything else we should know?</label>
+          <textarea id="finalNotes"
+            placeholder="Upcoming events, budget considerations, anything that didn't fit above."></textarea>
         </div>
       </div>
     </div>
@@ -1407,7 +1773,61 @@
       gatefold: 'foldedPanel',
       folder: 'bookletFolder',
       booklet: 'bookletFolder',
+
+      // All five holders share one question set — what differs between them
+      // is captured in HOLDER_SPECS below, not in separate render paths.
+      corners: 'holder',
+      tabs: 'holder',
+      ringBinder: 'holder',
+      bands: 'holder',
+      menuCord: 'holder',
     };
+
+    /* A holder has no size of its own — what gets configured is the *insert*
+       it holds, plus whatever the hardware itself needs measured. The flags:
+
+         inserts  'flat'  — loose sheets, any size
+                  'bound' — must be a folder or booklet (menu cord only)
+         sides    'one'    — the holder only ever presents one face
+                  'either' — 1- or 2-sided inserts both work
+         measure  an extra hardware dimension we need as a number
+         photo    a measurement too awkward to describe, so we ask for a
+                  picture instead
+         note     a constraint worth stating before they start answering
+    */
+    const HOLDER_SPECS = {
+      corners: {
+        inserts: 'flat', sides: 'one',
+        photo: 'Corners are hard to measure from a description — a photo shows us the corner size and depth.',
+      },
+      tabs: {
+        inserts: 'flat', sides: 'one',
+        measure: { key: 'tabHeight', label: 'Tab height', hint: 'Only the height matters — tabs span whatever width the insert is.' },
+      },
+      ringBinder: {
+        inserts: 'flat', sides: 'either',
+        countHint: 'A ring binder holds as many inserts as you need.',
+      },
+      bands: {
+        inserts: 'flat', sides: 'one',
+        note: 'Bands hold flat inserts reliably. Some folded inserts work too — send a photo and we\'ll tell you.',
+        photo: 'A photo lets us check the band spacing against your insert.',
+      },
+      menuCord: {
+        inserts: 'bound', sides: 'one',
+        note: 'A menu cord binds through a fold, so the insert has to be a folder or a booklet.',
+      },
+    };
+
+    // Bound-insert holders ask which of the two bound formats the insert is.
+    const CORD_INSERT_FORMATS = [
+      { key: 'folder', label: 'Folder', views: 4 },
+      { key: 'booklet', label: 'Multi-Page Booklet', views: 8 },
+    ];
+
+    function holderSpec(formatKey) {
+      return HOLDER_SPECS[formatKey] || null;
+    }
 
     const GATE_SLIDE_MS = 2000;
 
@@ -1571,30 +1991,23 @@
     }
 
     // Clicking a gate-pill commits that exact format — the picker collapses
-    // and the matching question set (or holder placeholder) appears below.
+    // and the matching question set appears below. Holders and standalone
+    // formats both drive `detail`; which questions render is decided by
+    // FORMAT_GROUP, so this doesn't need to branch on family.
     function commitFormat(type, idx) {
       const illus = GATE_ILLUSTRATIONS[type][idx];
       stopAllGateAutoplay();
       gate.choice = type;
       gate.activeIndex[type] = idx;
       gate.selectedFormat = illus.key;
-      if (type === 'standalone') {
-        resetDetailState(illus.key);
-      } else {
-        // Holder picks don't use `detail` — clear it so a stale
-        // bookletFolder group from a previous standalone pick doesn't leak
-        // into the holder's gate-chosen label/icon.
-        detail.formatKey = null;
-        detail.group = null;
-      }
+      resetDetailState(illus.key);
       renderGate();
       renderFormatDetail();
     }
 
     function renderFormatDetail() {
       const detailWrap = document.getElementById('formatDetail');
-      const standaloneEl = document.getElementById('standaloneDetail');
-      const holderEl = document.getElementById('holderDetail');
+      const panelEl = document.getElementById('formatDetailPanel');
       const chosenEl = document.getElementById('gateChosen');
       const editBtn = document.getElementById('gateEditBtn');
 
@@ -1610,21 +2023,15 @@
       chosenEl.hidden = false;
       updateGateChosenLabel();
 
-      // Once a standalone format is saved, the whole question panel
-      // collapses — "Edit" (distinct from "Change") is what brings it back.
-      const isStandaloneSaved = gate.choice === 'standalone' && detail.saved;
-      editBtn.hidden = !isStandaloneSaved;
-      detailWrap.hidden = isStandaloneSaved;
+      // Once a format is saved — holder or standalone — the whole question
+      // panel collapses. "Edit" (distinct from "Change") is what brings it
+      // back without resetting which format was picked.
+      editBtn.hidden = !detail.saved;
+      detailWrap.hidden = detail.saved;
 
-      if (!isStandaloneSaved) {
-        standaloneEl.hidden = gate.choice !== 'standalone';
-        holderEl.hidden = gate.choice !== 'holder';
-
-        if (gate.choice === 'standalone') {
-          renderFormatQuestions();
-        } else {
-          renderHolderPlaceholder();
-        }
+      if (!detail.saved) {
+        panelEl.hidden = false;
+        renderFormatQuestions();
       }
     }
 
@@ -1683,6 +2090,18 @@
       if (detail.width == null || detail.height == null) return null;
 
       const foldedStr = formatSizeStr(detail.width, detail.height);
+
+      // A holder reads holder-first, since the size belongs to the insert.
+      if (detail.group === 'holder') {
+        const spec = holderSpec(detail.formatKey);
+        const illus = illustrationFor(detail.formatKey);
+        const count = detail.insertCount || 1;
+        const noun = count === 1 ? 'insert' : 'inserts';
+        const fmtWord = spec && spec.inserts === 'bound' ? ` ${detail.insertFormat}` : '';
+        const sidesStr = spec && spec.sides === 'either' ? `, ${detail.sides}-sided` : '';
+        return `${illus ? illus.article : 'is held by a holder'}, holding ${count} ${foldedStr}${fmtWord} ${noun}${sidesStr}`;
+      }
+
       const flat = computeFlatSize();
       const flatStr = flat ? formatSizeStr(flat.flatW, flat.flatH) : null;
 
@@ -1703,14 +2122,8 @@
       const chosenLabelEl = document.getElementById('gateChosenLabel');
       const illus = currentIllusForChosen();
       if (!illus) return;
-      const text = (gate.choice === 'standalone' && gateChosenSentence()) || illus.article;
+      const text = gateChosenSentence() || illus.article;
       chosenLabelEl.innerHTML = `<img class="gate-chosen-icon" src="${illustrationSrc(illus.file)}" alt="${illus.label}"> ${text}`;
-    }
-
-    function renderHolderPlaceholder() {
-      const illus = illustrationFor(gate.selectedFormat);
-      const titleEl = document.getElementById('holderPlaceholderTitle');
-      if (titleEl && illus) titleEl.innerHTML = `<strong>${illus.label} visualizer coming soon.</strong>`;
     }
 
     document.getElementById('gateChangeBtn').addEventListener('click', () => {
@@ -1770,7 +2183,14 @@
       otherText: '',            // foldedPanel "other" free text
       shortPanelWidth: null,    // foldedPanel "brochure-short" only
       shortPanelTouched: false,
-      views: 4,                 // bookletFolder only
+      views: 4,                 // bookletFolder + bound holder inserts
+
+      // Holder-only fields, driven by the active holder's HOLDER_SPECS entry.
+      insertCount: 1,
+      insertFormat: 'folder',   // holder with inserts:'bound' only
+      tabHeight: '',            // holder with a measure only
+      photoAttached: false,     // holder with photo only
+
       fold: 'folded',           // preview state — card & foldedPanel only
       pageIndex: 0,             // bookletFolder only — which page-stepper frame is showing
       saved: false,             // locked in via the Save button at the end of the questions
@@ -1791,6 +2211,15 @@
       detail.fold = 'folded';
       detail.pageIndex = 0;
       detail.saved = false;
+
+      detail.insertCount = 1;
+      detail.insertFormat = 'folder';
+      detail.tabHeight = '';
+      detail.photoAttached = false;
+
+      // Holders that present one face have no 2-sided option to leak in from
+      // a previously-configured card.
+      if (FORMAT_GROUP[formatKey] === 'holder') detail.sides = '1';
     }
 
     function fmtNum(n) {
@@ -2132,11 +2561,192 @@
       return row;
     }
 
+    /* --------------------------------------------------------------------
+       Holder questions. These reuse buildDimsField / buildSuggestionsRow /
+       buildViewsField from the standalone groups above — those already read
+       and write `detail`, and re-render through renderFormatQuestions, which
+       dispatches back here for the holder group.
+       -------------------------------------------------------------------- */
+
+    function buildHolderNote(text) {
+      const note = document.createElement('div');
+      note.className = 'explore-insert-note';
+      note.innerHTML = `<i class="fa-regular fa-circle-info"></i><span>${text}</span>`;
+      return note;
+    }
+
+    // Which bound format the insert is — menu cord only. Picking one seeds a
+    // sensible view count, since a folder is always 4 and a booklet is more.
+    function buildInsertFormatField() {
+      const row = document.createElement('div');
+      row.className = 'qgroup-row';
+      CORD_INSERT_FORMATS.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'size-chip' + (detail.insertFormat === opt.key ? ' active' : '');
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          detail.insertFormat = opt.key;
+          detail.views = opt.views;
+          renderFormatQuestions();
+        });
+        row.appendChild(btn);
+      });
+      return row;
+    }
+
+    function buildInsertCountField(spec) {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = 'Number of inserts';
+      field.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'dim-inputs';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '1';
+      input.value = detail.insertCount;
+      // Free-type on input, clamp on change — same discipline as the views
+      // field, so a half-typed number never snaps under the cursor.
+      input.addEventListener('input', () => {
+        const n = Number(input.value);
+        if (n) detail.insertCount = n;
+        renderShapePreview();
+        updateGateChosenLabel();
+      });
+      input.addEventListener('change', () => {
+        let n = Math.round(Number(input.value) || 1);
+        if (n < 1) n = 1;
+        detail.insertCount = n;
+        renderFormatQuestions();
+      });
+      row.appendChild(input);
+      field.appendChild(row);
+
+      // The pages equivalence only holds where each insert shows one face —
+      // a 2-sided ring binder insert is two pages, not one.
+      const hintText = spec.countHint
+        || (spec.inserts === 'flat' && spec.sides === 'one'
+            ? 'Each insert shows one face, so this is also your page count.'
+            : null);
+      if (hintText) {
+        const hint = document.createElement('div');
+        hint.className = 'hint';
+        hint.textContent = hintText;
+        field.appendChild(hint);
+      }
+
+      return field;
+    }
+
+    // A single hardware dimension (currently only the tab height).
+    function buildHolderMeasureField(measure) {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = measure.label;
+      field.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'dim-inputs';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.step = '0.125';
+      input.min = '0';
+      input.placeholder = 'e.g. 1.5';
+      input.value = detail[measure.key];
+      input.addEventListener('input', () => {
+        detail[measure.key] = input.value;
+        renderShapePreview();
+      });
+      row.appendChild(input);
+      const unit = document.createElement('span');
+      unit.textContent = 'in';
+      row.appendChild(unit);
+      field.appendChild(row);
+
+      if (measure.hint) {
+        const hint = document.createElement('div');
+        hint.className = 'hint';
+        hint.textContent = measure.hint;
+        field.appendChild(hint);
+      }
+
+      return field;
+    }
+
+    // For the measurements that aren't worth describing in numbers.
+    function buildHolderPhotoField(reason) {
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.textContent = 'Photo of your holder';
+      field.appendChild(label);
+
+      const drop = document.createElement('div');
+      drop.className = 'file-drop' + (detail.photoAttached ? ' attached' : '');
+      drop.innerHTML = '<i class="fa-solid fa-camera"></i>Upload a photo of your holder';
+      // Prototype stand-in for a real uploader — same as the other file-drops
+      // in this form; records that a photo is coming.
+      drop.addEventListener('click', () => {
+        detail.photoAttached = !detail.photoAttached;
+        renderFormatQuestions();
+      });
+      field.appendChild(drop);
+
+      const hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.textContent = reason;
+      field.appendChild(hint);
+
+      return field;
+    }
+
+    function renderHolderQuestions() {
+      const spec = holderSpec(detail.formatKey);
+      if (!spec) return;
+
+      if (spec.note) formatQuestionsEl.appendChild(buildHolderNote(spec.note));
+
+      if (spec.inserts === 'bound') {
+        formatQuestionsEl.appendChild(qgroup('Insert format', buildInsertFormatField()));
+      }
+
+      // The qgroup heading below already says "Insert size", so the field
+      // label just carries the folded/flat distinction.
+      const sizeLabel = spec.inserts === 'bound' ? 'Folded W" × H"' : 'W" × H"';
+      const suggestionKey = spec.inserts === 'bound' ? 'bookletFolder' : 'card';
+      formatQuestionsEl.appendChild(qgroup('Insert size',
+        buildDimsField(sizeLabel, buildOrientationToggle()),
+        buildSuggestionsRow(suggestionKey)));
+
+      if (spec.inserts === 'bound') {
+        formatQuestionsEl.appendChild(qgroup(null, buildViewsField()));
+      }
+
+      formatQuestionsEl.appendChild(qgroup(null, buildInsertCountField(spec)));
+
+      if (spec.sides === 'either') {
+        formatQuestionsEl.appendChild(qgroup('Printed sides', buildSidesToggle()));
+      }
+
+      if (spec.measure) {
+        formatQuestionsEl.appendChild(qgroup(null, buildHolderMeasureField(spec.measure)));
+      }
+
+      if (spec.photo) {
+        formatQuestionsEl.appendChild(qgroup(null, buildHolderPhotoField(spec.photo)));
+      }
+    }
+
     function renderFormatQuestions() {
       formatQuestionsEl.innerHTML = '';
       if (detail.group === 'card') renderCardQuestions();
       else if (detail.group === 'foldedPanel') renderFoldedPanelQuestions();
       else if (detail.group === 'bookletFolder') renderBookletFolderQuestions();
+      else if (detail.group === 'holder') renderHolderQuestions();
       formatQuestionsEl.appendChild(buildSaveRow());
       renderShapePreview();
       updateGateChosenLabel();
@@ -2284,8 +2894,47 @@
     const foldToggleEl = document.getElementById('foldToggle');
     const pageStepperEl = document.getElementById('pageStepper');
 
+    // The holder hardware isn't illustrated — what we can draw accurately is
+    // the insert, so the label states that outright rather than implying the
+    // rectangle is the holder.
+    function renderHolderPreview(shapeContentEl) {
+      const spec = holderSpec(detail.formatKey);
+      foldToggleEl.style.display = 'none';
+      pageStepperEl.hidden = true;
+      shapeContentEl.hidden = false;
+
+      if (detail.width == null || detail.height == null) {
+        shapeContentEl.innerHTML = '<div class="preview-empty">Enter an insert size to preview it here.</div>';
+        return;
+      }
+
+      // Counted as inserts, not pages — a 2-sided insert is two pages, so
+      // page count only equals insert count for the one-sided holders.
+      const count = detail.insertCount || 1;
+      const illus = illustrationFor(detail.formatKey);
+      const parts = [`${illus ? illus.label.toLowerCase() : 'holder'} — ${count} ${count === 1 ? 'insert' : 'inserts'}`];
+      if (spec && spec.inserts === 'bound') parts.push(`${detail.views} views`);
+      if (spec && spec.sides === 'either') parts.push(`${detail.sides}-sided`);
+      if (spec && spec.measure && detail[spec.measure.key]) {
+        parts.push(`${fmtNum(Number(detail[spec.measure.key]))}" tabs`);
+      }
+
+      // A bound insert folds down the middle; a flat one doesn't fold at all.
+      const foldLines = spec && spec.inserts === 'bound' ? [{ frac: 0.5, color: 'black' }] : [];
+
+      shapeContentEl.innerHTML = `
+        <div class="shape-preview-label">${parts.join(' — ')}</div>
+        <div>${buildShapeSvg(detail.width, detail.height, foldLines)}</div>
+      `;
+    }
+
     function renderShapePreview() {
       const shapeContentEl = document.getElementById('shapeContent');
+
+      if (detail.group === 'holder') {
+        renderHolderPreview(shapeContentEl);
+        return;
+      }
 
       if (detail.group === 'bookletFolder') {
         foldToggleEl.style.display = 'none';
@@ -2359,14 +3008,14 @@
       views: 8,
       notSure: false,
       notes: '',
-      options: [],               // queued { category, formatKey, label, width, height, views, notSure, notes }
+      options: [],               // queued option objects — see the Add handler
       previewIndex: 0,
     };
 
     // The keep/explore prompt itself is always visible — only the format
     // tabs/sizer/preview below it are conditional, and only ever show once
-    // "explore new format and size options" has actually been picked. The
-    // collapse chevron is likewise only relevant once that body exists.
+    // "Explore other options" has actually been picked. The collapse chevron
+    // is likewise only relevant once that body exists.
     function syncNewMenuVisibility() {
       document.querySelectorAll('#newMenuFormatChoice [data-choice]').forEach(b => {
         b.classList.toggle('active', b.dataset.choice === explore.formatChoice);
@@ -2896,6 +3545,175 @@
       });
     }
 
+    /* ==========================================================================
+       Design direction fork (section 4) — "how much direction do you have?"
+       The two paths are mutually exclusive, but path A can additionally reveal
+       the style browser, because having a brand guide and wanting layout help
+       are not opposites. `browseToo` tracks that opt-in separately from the
+       path itself so switching paths never loses it.
+       ========================================================================== */
+    const design = {
+      path: null,        // 'existing' | 'explore' | null — always starts unanswered
+      browseToo: false,  // path A asked to see styles as well
+    };
+
+    const designPathBtns = document.querySelectorAll('#designPathChoice [data-design-path]');
+    const designExistingEl = document.getElementById('designPathExisting');
+    const designExploreEl = document.getElementById('designPathExplore');
+    const designBrowseTooBtn = document.getElementById('designBrowseToo');
+    const exploreAssetRowEl = document.getElementById('exploreAssetRow');
+
+    function syncDesignPath() {
+      designPathBtns.forEach(b => {
+        b.classList.toggle('active', b.dataset.designPath === design.path);
+      });
+
+      const isExisting = design.path === 'existing';
+      const isExplore = design.path === 'explore';
+
+      designExistingEl.hidden = !isExisting;
+      // Path A's opt-in shows the same browser panel, minus the asset uploads
+      // it already collected further up the section.
+      designExploreEl.hidden = !(isExplore || (isExisting && design.browseToo));
+      exploreAssetRowEl.hidden = !isExplore;
+
+      designBrowseTooBtn.hidden = design.browseToo;
+    }
+
+    designPathBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        design.path = btn.dataset.designPath;
+        syncDesignPath();
+      });
+    });
+
+    designBrowseTooBtn.addEventListener('click', () => {
+      design.browseToo = true;
+      syncDesignPath();
+    });
+
+    /* ==========================================================================
+       Emphasis (section 6) — the client-facing side of menu engineering.
+
+       Three open questions, one shape each: a prompt, a collapsed "things to
+       consider" list, and a textarea. The consider prompts are the thinking we
+       want people doing before they answer — reference, not fields — so they
+       stay tucked away until asked for, and every question stays answerable in
+       the client's own words rather than through our categories.
+       ========================================================================== */
+    const EMPHASIS_QUESTIONS = [
+      {
+        key: 'emphasize',
+        label: 'Which items would you like to emphasize?',
+        hint: 'Name the items you want guests to notice first.',
+        placeholder: 'e.g. Braised short rib, the cioppino, and anything from the raw bar.',
+        consider: [
+          'Are there specific menu items you want to sell more of?',
+          'Which items are your best sellers?',
+          'Which items have the highest profit margin?',
+          'Which items are profitable but do not sell enough?',
+          'Are there items that guests often overlook but the kitchen/bar team loves?',
+          'Are there items that are important to your brand story?',
+          'Are any items new, seasonal, or a chef recommendation?',
+        ],
+      },
+      {
+        key: 'deEmphasize',
+        label: 'Which items would you rather not emphasize?',
+        hint: 'Items that stay on the menu, but do not need to be pushed.',
+        placeholder: 'e.g. The house burger — it sells itself, and the margin is thin.',
+        consider: [
+          'Which items are underperforming and may need to be renamed, repositioned, re-priced, or removed?',
+          'Which items are popular but not very profitable?',
+          'Which items are hardest to price profitably?',
+          'Are there any items you consider must-keep, even if margins are low?',
+          'Are there items that slow down the kitchen or bar?',
+          'What should we avoid promoting more heavily?',
+        ],
+      },
+      {
+        key: 'menuUse',
+        label: 'How do guests use your menu?',
+        hint: 'This tells us how hard the menu itself has to work.',
+        placeholder: 'e.g. Mostly a bar crowd in a hurry. Servers rarely have time to walk them through it.',
+        consider: [
+          'Are guests usually in a hurry, or do they spend time with the menu?',
+          'Do servers guide guests heavily, or does the menu need to do most of the selling?',
+          'Are your current categories working well?',
+          'Do guests have trouble finding anything?',
+          'Are there items that slow down the kitchen or bar?',
+        ],
+      },
+    ];
+
+    // { [questionKey]: string } — whatever the client typed, verbatim.
+    const emphasis = {};
+    EMPHASIS_QUESTIONS.forEach(q => { emphasis[q.key] = ''; });
+
+    const emphasisQuestionsEl = document.getElementById('emphasisQuestions');
+
+    function buildConsiderPanel(question) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'consider-toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML = 'Not sure? Things to consider <i class="fa-regular fa-chevron-down"></i>';
+
+      const panel = document.createElement('div');
+      panel.className = 'consider-panel';
+      panel.hidden = true;
+      panel.id = `considerPanel-${question.key}`;
+      toggle.setAttribute('aria-controls', panel.id);
+
+      const ul = document.createElement('ul');
+      question.consider.forEach(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+
+      toggle.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+        toggle.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      });
+
+      return [toggle, panel];
+    }
+
+    function renderEmphasisQuestions() {
+      emphasisQuestionsEl.innerHTML = '';
+
+      EMPHASIS_QUESTIONS.forEach(question => {
+        const group = document.createElement('div');
+        group.className = 'qgroup';
+
+        const taId = `emphasis-${question.key}`;
+
+        const label = document.createElement('label');
+        label.className = 'qgroup-label';
+        label.setAttribute('for', taId);
+        label.textContent = question.label;
+        group.appendChild(label);
+
+        const hint = document.createElement('span');
+        hint.className = 'hint';
+        hint.textContent = question.hint;
+        group.appendChild(hint);
+
+        buildConsiderPanel(question).forEach(el => group.appendChild(el));
+
+        const ta = document.createElement('textarea');
+        ta.id = taId;
+        ta.placeholder = question.placeholder;
+        ta.value = emphasis[question.key];
+        ta.addEventListener('input', () => { emphasis[question.key] = ta.value; });
+        group.appendChild(ta);
+
+        emphasisQuestionsEl.appendChild(group);
+      });
+    }
+
     renderTraits();
     renderGate();
     renderFormatDetail();
@@ -2903,6 +3721,8 @@
     renderExploreConfigurator();
     renderExplorePreview();
     renderTemplateRow();
+    syncDesignPath();
+    renderEmphasisQuestions();
   </script>
 
 </body>
